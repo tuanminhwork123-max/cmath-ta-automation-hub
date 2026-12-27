@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chính Sách Quyền Riêng Tư — CMATH TA Automation Hub</title>
+  <style>
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f8fafc;
+      color: #0f172a;
+      line-height: 1.68;
+    }
+    .wrap {
+      max-width: 820px;
+      margin: 40px auto;
+      padding: 32px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    h1 { margin-top: 0; font-size: 26px; }
+    h2 { font-size: 18px; margin-top: 22px; color: #006a63; }
+    ul { padding-left: 20px; }
+    li { margin: 6px 0; }
+    .back { margin-top: 26px; padding-top: 16px; border-top: 1px solid #e2e8f0; }
+    a { color: #006a63; text-decoration: none; font-weight: 600; }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>Chính Sách Quyền Riêng Tư (Privacy Policy)</h1>
+    <p><em>Cập nhật lần cuối: 27/12/2026</em></p>
+    <p>
+      <strong>CMATH TA Automation Hub</strong> là phần mềm mã nguồn mở chạy hoàn toàn cục bộ trên máy tính cá nhân của người dùng
+      (<code>http://127.0.0.1:8568</code>). Phần mềm không vận hành máy chủ trung gian và không thu thập hay chia sẻ dữ liệu người dùng cho bên thứ ba.
+    </p>
+
+    <h2>1. Dữ liệu &amp; Quyền Google OAuth được sử dụng</h2>
+    <p>Khi người dùng chủ động đăng nhập Google trên ứng dụng, phần mềm chỉ yêu cầu các quyền sau để phục vụ công việc trợ giảng do chính người dùng kích hoạt:</p>
+    <ul>
+      <li><strong>Google Sheets:</strong> Đọc bảng chấm bài của lớp học do người dùng cấu hình và chỉ ghi nội dung nhận xét vào các ô trống sau khi người dùng xem trước và xác nhận.</li>
+      <li><strong>Google Drive:</strong> Liệt kê thư mục buổi học, tạo thư mục buổi mới và tải tệp tài liệu PDF (vở ghi, phiếu bài, đáp án) từ máy tính người dùng lên đúng thư mục lớp.</li>
+      <li><strong>Thông tin hồ sơ cơ bản (email/tên hiển thị):</strong> Hiển thị tài khoản đang kết nối ngay trên thanh bên của ứng dụng cục bộ.</li>
+    </ul>
+
+    <h2>2. Lưu trữ dữ liệu cục bộ</h2>
+    <p>
+      Toàn bộ thông tin xác thực OAuth (<code>google_token.json</code>), khóa ứng dụng (<code>client_secret.json</code>) và cấu hình lớp học
+      được lưu trực tiếp trên ổ cứng máy tính của người dùng. Không có bất kỳ dữ liệu hay tệp nào được gửi tới máy chủ của tác giả.
+    </p>
+
+    <h2>3. Thu hồi quyền truy cập</h2>
+    <p>
+      Người dùng có thể nhấn nút <strong>Đăng xuất</strong> ngay trong ứng dụng để xóa token cục bộ, hoặc thu hồi quyền truy cập bất kỳ lúc nào tại trang
+      <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">Google Account Permissions</a>.
+    </p>
+
+    <div class="back">
+      <a href="./index.html">&larr; Quay lại trang chủ CMATH TA Automation Hub</a>
+    </div>
+  </main>
+</body>
+</html>
