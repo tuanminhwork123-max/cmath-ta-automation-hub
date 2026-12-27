@@ -63,6 +63,7 @@ from form_submitter import (  # noqa: E402
     load_form_submissions,
 )
 from gemini_solver import resolve_antigravity_model  # noqa: E402
+from google_client import DEFAULT_OAUTH_PROXY_URL, GoogleWorkspaceClient  # noqa: E402
 from ta_hub_app import OUTPUT_DIR, build_server, normalize_class_entry, resolve_default_form_url  # noqa: E402
 
 
@@ -456,6 +457,14 @@ def test_http_server_endpoints() -> None:
         assert resolve_antigravity_model("gemini-4-hydrogen") == ("Gemini Hydrogen (Medium)", "flash")
         assert resolve_antigravity_model("gemini-4-hydrogen-high") == ("Gemini Hydrogen (High)", "flash")
         assert resolve_antigravity_model("gemini-4-neon") == ("Gemini Neon (Medium)", "pro")
+
+        # OAuth Proxy fallback test (when user has no local client_secret.json)
+        gc_proxy = GoogleWorkspaceClient(port=8568)
+        gc_proxy._load_client_config = lambda: None  # type: ignore[method-assign]
+        proxy_auth_url = gc_proxy.build_oauth_authorize_url(select_account=True)
+        assert proxy_auth_url.startswith(DEFAULT_OAUTH_PROXY_URL + "/login?")
+        assert "127.0.0.1%3A8568%2Foauth2callback" in proxy_auth_url
+        assert "select_account" in proxy_auth_url
         r_logo = requests.get(f"{base}/assets/cmath-logo.png", timeout=10)
         assert r_logo.status_code == 200 and "image/png" in r_logo.headers.get("Content-Type", "")
 

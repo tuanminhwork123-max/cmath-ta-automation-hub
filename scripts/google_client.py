@@ -44,6 +44,7 @@ OAUTH_SCOPES = [
 
 AUTH_URI_DEFAULT = "https://accounts.google.com/o/oauth2/v2/auth"
 TOKEN_URI_DEFAULT = "https://oauth2.googleapis.com/token"
+DEFAULT_OAUTH_PROXY_URL = "https://cmath-oauth.tuanminhwork123.workers.dev"
 
 
 class GoogleAuthError(RuntimeError):
@@ -53,8 +54,11 @@ class GoogleAuthError(RuntimeError):
 class GoogleWorkspaceClient:
     def __init__(self, port: int = 8568) -> None:
         self.port = port
-        self._pending_states: dict[str, float] = {}
+        self._pending_states: dict[str, dict[str, Any]] = {}
         self._logged_out: bool = False
+
+    def get_oauth_proxy_url(self) -> str:
+        return os.environ.get("CMATH_OAUTH_PROXY_URL", DEFAULT_OAUTH_PROXY_URL).strip().rstrip("/")
 
     # ------------------------------------------------------------------
     # OAuth2 Configuration & Lifecycle
@@ -85,47 +89,69 @@ class GoogleWorkspaceClient:
 
     def build_oauth_authorize_url(self, select_account: bool = False) -> str:
         cfg = self._load_client_config()
-        if not cfg:
-            raise GoogleAuthError("Chưa nạp file config/client_secret.json. Vui lòng nạp ở phần Cài đặt nâng cao (Tab 4).")
+        proxy_url = self.get_oauth_proxy_url()
+        if not cfg and not proxy_url:
+            raise GoogleAuthError("Chưa nạp file config/client_secret.json và chưa cấu hình OAuth Proxy.")
         state = secrets.token_urlsafe(24)
-        self._pending_states[state] = time.time() + 600
-        params = {
-            "client_id": cfg["client_id"],
-            "redirect_uri": self.get_redirect_uri(),
-            "response_type": "code",
-            "scope": " ".join(OAUTH_SCOPES),
-            "access_type": "offline",
-            "prompt": "consent select_account" if select_account else "consent",
+        prompt_val = "select_account consent" if select_account else "consent"
+
+        if cfg:
+            self._pending_states[state] = {"exp": time.time() + 600, "via_proxy": False, "proxy_url": ""}
+            params = {
+                "client_id": cfg["client_id"],
+                "redirect_uri": self.get_redirect_uri(),
+                "response_type": "code",
+                "scope": " ".join(OAUTH_SCOPES),
+                "access_type": "offline",
+                "prompt": prompt_val,
+                "state": state,
+            }
+            auth_uri = cfg.get("auth_uri") or AUTH_URI_DEFAULT
+            return f"{auth_uri}?{urllib.parse.urlencode(params)}"
+
+        self._pending_states[state] = {"exp": time.time() + 600, "via_proxy": True, "proxy_url": proxy_url}
+        proxy_params = {
+            "redirect": self.get_redirect_uri(),
             "state": state,
+            "prompt": prompt_val,
         }
-        auth_uri = cfg.get("auth_uri") or AUTH_URI_DEFAULT
-        return f"{auth_uri}?{urllib.parse.urlencode(params)}"
+        return f"{proxy_url}/login?{urllib.parse.urlencode(proxy_params)}"
 
     def exchange_oauth_code(self, code: str, state: str) -> dict[str, Any]:
-        exp = self._pending_states.pop(state, 0)
+        st_info = self._pending_states.pop(state, None)
+        exp = float(st_info.get("exp", 0)) if isinstance(st_info, dict) else 0.0
         if exp < time.time():
             raise GoogleAuthError("Phiên đăng nhập OAuth đã hết hạn hoặc state không hợp lệ. Vui lòng thử lại.")
-        cfg = self._load_client_config()
-        if not cfg:
-            raise GoogleAuthError("Thiếu config/client_secret.json.")
 
-        token_uri = cfg.get("token_uri") or TOKEN_URI_DEFAULT
-        resp = requests.post(
-            token_uri,
-            data={
-                "code": code,
-                "client_id": cfg["client_id"],
-                "client_secret": cfg["client_secret"],
-                "redirect_uri": self.get_redirect_uri(),
-                "grant_type": "authorization_code",
-            },
-            timeout=30,
-        )
+        via_proxy = bool(st_info and st_info.get("via_proxy"))
+        proxy_url = str((st_info or {}).get("proxy_url") or self.get_oauth_proxy_url()).strip().rstrip("/")
+
+        if via_proxy:
+            resp = requests.post(f"{proxy_url}/exchange", json={"code": code}, timeout=30)
+        else:
+            cfg = self._load_client_config()
+            if not cfg:
+                raise GoogleAuthError("Thiếu config/client_secret.json.")
+            token_uri = cfg.get("token_uri") or TOKEN_URI_DEFAULT
+            resp = requests.post(
+                token_uri,
+                data={
+                    "code": code,
+                    "client_id": cfg["client_id"],
+                    "client_secret": cfg["client_secret"],
+                    "redirect_uri": self.get_redirect_uri(),
+                    "grant_type": "authorization_code",
+                },
+                timeout=30,
+            )
         if resp.status_code != 200:
             raise GoogleAuthError(f"Đổi OAuth code thất bại ({resp.status_code}): {resp.text}")
 
         tok = resp.json()
         tok["expires_at"] = time.time() + float(tok.get("expires_in", 3600))
+        if via_proxy:
+            tok["oauth_via_proxy"] = True
+            tok["oauth_proxy_url"] = proxy_url
         uinfo = self._fetch_userinfo(tok["access_token"])
         tok["email"] = uinfo["email"]
         tok["name"] = uinfo["name"]
@@ -171,21 +197,38 @@ class GoogleWorkspaceClient:
 
         refresh_token = tok.get("refresh_token")
         cfg = self._load_client_config()
-        if not refresh_token or not cfg:
+        proxy_url = str(tok.get("oauth_proxy_url") or self.get_oauth_proxy_url()).strip().rstrip("/")
+        use_proxy = bool(tok.get("oauth_via_proxy") or (not cfg and proxy_url))
+        if not refresh_token or (not cfg and not use_proxy):
             return None
 
-        token_uri = cfg.get("token_uri") or TOKEN_URI_DEFAULT
-        resp = requests.post(
-            token_uri,
-            data={
-                "client_id": cfg["client_id"],
-                "client_secret": cfg["client_secret"],
-                "refresh_token": refresh_token,
-                "grant_type": "refresh_token",
-            },
-            timeout=30,
-        )
+        if use_proxy:
+            resp = requests.post(
+                f"{proxy_url}/refresh",
+                json={"refresh_token": refresh_token},
+                timeout=30,
+            )
+        else:
+            token_uri = cfg.get("token_uri") or TOKEN_URI_DEFAULT
+            resp = requests.post(
+                token_uri,
+                data={
+                    "client_id": cfg["client_id"],
+                    "client_secret": cfg["client_secret"],
+                    "refresh_token": refresh_token,
+                    "grant_type": "refresh_token",
+                },
+                timeout=30,
+            )
         if resp.status_code != 200:
+            if resp.status_code == 400 and "invalid_grant" in resp.text:
+                if TOKEN_PATH.exists():
+                    TOKEN_PATH.unlink()
+                self._logged_out = True
+                raise GoogleAuthError(
+                    "Phiên đăng nhập Google đã hết hạn hoặc bị thu hồi. "
+                    "Vui lòng bấm nút 'Đăng nhập với Google' ở góc dưới bên trái để đăng nhập lại."
+                )
             raise GoogleAuthError(f"Làm mới Google Token thất bại ({resp.status_code}): {resp.text}")
 
         new_data = resp.json()
@@ -219,9 +262,11 @@ class GoogleWorkspaceClient:
             name = re.sub(r"\d+$", "", local).replace(".", " ").replace("_", " ").strip() or local
         cli_sheets = self._has_cli("gsheets")
         cli_drive = self._has_cli("gdrive")
+        proxy_url = self.get_oauth_proxy_url()
+        oauth_ready = bool(has_secret or proxy_url)
         if oauth_connected and not self._logged_out:
             mode = "oauth"
-        elif has_secret or self._logged_out:
+        elif oauth_ready or self._logged_out:
             mode = "none"
         elif cli_sheets or cli_drive:
             mode = "cli_fallback"
@@ -230,6 +275,8 @@ class GoogleWorkspaceClient:
         return {
             "mode": mode,
             "has_client_secret": has_secret,
+            "oauth_proxy_url": proxy_url,
+            "oauth_ready": oauth_ready,
             "oauth_connected": oauth_connected,
             "email": email,
             "name": name,

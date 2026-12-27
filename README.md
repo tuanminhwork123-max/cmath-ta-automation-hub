@@ -104,13 +104,10 @@ pip install -r requirements.txt
 *(Kho 21 mẫu đáp án trong `style_bank/`, mẫu LaTeX trong `templates/` và bộ câu nhận xét chuẩn trong `config/comment_templates.json` đã có sẵn — bạn không cần thao tác nạp mẫu lại.)*
 
 ### Bước 3 — Kết nối tài khoản Google & nhập thông tin lớp của bạn
-1. **Kết nối Google Drive & Google Sheets (OAuth 2.0 — 1 lần):**
-   - **Cách A — Bạn được gửi sẵn tệp `client_secret.json` (nhanh nhất, < 10 giây):**
-     1. Copy tệp `client_secret.json` được chia sẻ vào thư mục `config/` (hoặc kéo-thả trực tiếp vào `Tab 4` $\rightarrow$ **Cài Đặt Nâng Cao**).
-     2. Bấm nút tài khoản ở **góc dưới bên trái** $\rightarrow$ **Đăng nhập với Google** (chấp nhận quyền Sheets & Drive). Nếu hiện cảnh báo *"Ứng dụng chưa được Google xác minh"*, chọn **Nâng cao (Advanced) $\rightarrow$ Đi tới CMATH TA Automation Hub (không an toàn)**.
-   - **Cách B — Tự tạo Google Cloud OAuth App riêng từ đầu (dành cho chủ sở hữu/deploy):**
-     1. Tạo Project trên Google Cloud Console, bật *Google Sheets API* & *Google Drive API*, tạo OAuth Client loại Web/Desktop với Redirect URI `http://127.0.0.1:8568/oauth2callback` và tải `client_secret.json` nạp vào `config/`.
-     2. *Mẹo tránh token hết hạn sau 7 ngày:* Bật **GitHub Pages** cho thư mục `/docs` (đã có sẵn [docs/index.html](docs/index.html) & [docs/privacy.html](docs/privacy.html)). Trong Google Auth Platform $\rightarrow$ **Branding**, điền trang chủ + privacy policy URL từ `https://<username>.github.io/<repo>/`, thêm **Authorized domain** `<username>.github.io` $\rightarrow$ **Save**, rồi vào **Audience** bấm **Publish app** (`In production`). Không cần gửi Verification nếu chỉ dùng nội bộ nhóm trợ giảng.
+1. **Kết nối Google Drive & Google Sheets (1 click — không cần tạo Google Cloud):**
+   - Bấm nút **Đăng nhập với Google** ở **góc dưới bên trái** ứng dụng (hệ thống đã tích hợp sẵn OAuth Proxy qua Cloudflare Workers nên bạn **không cần** tải hay cài `client_secret.json`).
+   - Chọn tài khoản Gmail trợ giảng của bạn và cấp quyền Sheets & Drive. Nếu lần đầu hiện cảnh báo *"Ứng dụng chưa được Google xác minh"*, chọn **Nâng cao (Advanced) $\rightarrow$ Đi tới CMATH TA Automation Hub (không an toàn) $\rightarrow$ Tiếp tục**.
+   - *(Tùy chọn cho lập trình viên muốn tự host OAuth riêng: có thể kéo-thả tệp `client_secret.json` vào `Tab 4` $\rightarrow$ **Cài Đặt Nâng Cao**, hoặc đổi biến môi trường `CMATH_OAUTH_PROXY_URL`.)*
 2. **Kết nối Chrome nộp Google Form (1 lần):**
    - Vào `Tab 2` $\rightarrow$ khung **Nộp Google Form Đáp Án BTVN** $\rightarrow$ bấm **Đăng nhập Google Form**, đăng nhập Gmail trợ giảng của bạn trong cửa sổ Chrome hiện ra (phiên được lưu riêng tại `config/chrome_form_profile/`).
    - Bấm **Quét lại 4 Form** để app đọc sẵn cấu trúc câu hỏi biểu mẫu.
