@@ -47,7 +47,7 @@ Tự động đọc bảng điểm danh & 4 cột BTVN trên `Trang tính1`, gh�
 Biên soạn phiếu đáp án chuẩn văn phong giảng dạy CMATH và tự động hoàn tất khâu nộp đáp án trước buổi học $\ge 1$ ngày:
 
 - **Giải đề & dựng hình không đè chữ:**
-  - Hỗ trợ dùng trực tiếp **Antigravity (0đ API)** hoặc **`GEMINI_API_KEY`**.
+  - Hỗ trợ dùng trực tiếp **Antigravity (0đ API)** với các tùy chọn model **`Neon`**, **`Hydrogen (Medium / High)`**, **`Carbon`** hoặc **`GEMINI_API_KEY`**.
   - Tự động tính tọa độ hình học phẳng bằng [geometry_layout.py](scripts/geometry_layout.py) (nét liền, tránh cắt chữ/chồng nhãn) và soi lại ảnh PNG từng trang trước khi xuất PDF.
   - Có sẵn trình xem trước PDF và trình sửa nhanh mã LaTeX + biên dịch lại `pdfLaTeX` ngay bên phải màn hình.
 - **Nhân bản 1 file `.tex` cho nhiều lớp:** Tích chọn từng lớp (VD: `9HC3A`, `9HC2`, `9HC1A`), chọn ngày giao riêng trên lịch cho mỗi lớp để tự đổi tiêu đề `\MakeWorksheetHeader` và xuất file PDF đúng tên quy chuẩn CLB.
@@ -105,9 +105,12 @@ pip install -r requirements.txt
 
 ### Bước 3 — Kết nối tài khoản Google & nhập thông tin lớp của bạn
 1. **Kết nối Google Drive & Google Sheets (OAuth 2.0 — 1 lần):**
-   - Trong `Tab 4` $\rightarrow$ mở mục **Cài Đặt Nâng Cao**, kéo-thả tệp `client_secret.json` (tải từ Google Cloud Console có bật *Google Sheets API* & *Google Drive API*, Redirect URI: `http://127.0.0.1:8568/oauth2callback`).
-   - Sau đó bấm nút tài khoản ở **góc dưới bên trái** $\rightarrow$ **Đăng nhập với Google** (chấp nhận quyền Sheets & Drive).
-   - *Mẹo tránh hết hạn token sau 7 ngày:* Trên Google Cloud Console (*OAuth consent screen* / *Audience*), bấm **Publish App** để token không tự hết hạn mỗi tuần.
+   - **Cách A — Bạn được gửi sẵn tệp `client_secret.json` (nhanh nhất, < 10 giây):**
+     1. Copy tệp `client_secret.json` được chia sẻ vào thư mục `config/` (hoặc kéo-thả trực tiếp vào `Tab 4` $\rightarrow$ **Cài Đặt Nâng Cao**).
+     2. Bấm nút tài khoản ở **góc dưới bên trái** $\rightarrow$ **Đăng nhập với Google** (chấp nhận quyền Sheets & Drive). Nếu hiện cảnh báo *"Ứng dụng chưa được Google xác minh"*, chọn **Nâng cao (Advanced) $\rightarrow$ Đi tới CMATH TA Automation Hub (không an toàn)**.
+   - **Cách B — Tự tạo Google Cloud OAuth App riêng từ đầu (dành cho chủ sở hữu/deploy):**
+     1. Tạo Project trên Google Cloud Console, bật *Google Sheets API* & *Google Drive API*, tạo OAuth Client loại Web/Desktop với Redirect URI `http://127.0.0.1:8568/oauth2callback` và tải `client_secret.json` nạp vào `config/`.
+     2. *Mẹo tránh token hết hạn sau 7 ngày:* Bật **GitHub Pages** cho thư mục `/docs` (đã có sẵn [docs/index.html](docs/index.html) & [docs/privacy.html](docs/privacy.html)). Trong Google Auth Platform $\rightarrow$ **Branding**, điền trang chủ + privacy policy URL từ `https://<username>.github.io/<repo>/`, thêm **Authorized domain** `<username>.github.io` $\rightarrow$ **Save**, rồi vào **Audience** bấm **Publish app** (`In production`). Không cần gửi Verification nếu chỉ dùng nội bộ nhóm trợ giảng.
 2. **Kết nối Chrome nộp Google Form (1 lần):**
    - Vào `Tab 2` $\rightarrow$ khung **Nộp Google Form Đáp Án BTVN** $\rightarrow$ bấm **Đăng nhập Google Form**, đăng nhập Gmail trợ giảng của bạn trong cửa sổ Chrome hiện ra (phiên được lưu riêng tại `config/chrome_form_profile/`).
    - Bấm **Quét lại 4 Form** để app đọc sẵn cấu trúc câu hỏi biểu mẫu.
@@ -128,7 +131,10 @@ cmath-ta-automation-hub/
 │   ├── comment_templates.json     # Bộ mẫu câu nhận xét chuẩn (dùng ngay)
 │   ├── classes.example.json       # Mẫu cấu hình danh sách lớp học
 │   └── form_links.example.json    # Mẫu cấu hình link Google Form theo khối
-├── docs/screenshots/              # Ảnh minh họa giao diện cho tài liệu
+├── docs/
+│   ├── index.html                 # Trang giới thiệu tĩnh cho GitHub Pages / OAuth Branding
+│   ├── privacy.html               # Chính sách quyền riêng tư cho OAuth Branding
+│   └── screenshots/               # Ảnh minh họa giao diện cho tài liệu
 ├── scripts/
 │   ├── ta_hub_app.py              # HTTP Server, REST API & chuẩn hóa lớp học
 │   ├── ta_hub_ui.html             # Giao diện Web (4 Tab + Sidebar)
