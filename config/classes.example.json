@@ -1,0 +1,38 @@
+{
+  "classes": [
+    {
+      "id": "26TX.9HC3A",
+      "code": "9HC3A",
+      "prefix": "TX_9HC3A",
+      "grade": "9",
+      "profile": "grade9",
+      "subject_type": "geometry",
+      "group": "9HC_KHOI",
+      "teacher": "Giáo viên A",
+      "schedule": "Tối Thứ 7",
+      "sheet_id": "YOUR_GOOGLE_SHEET_ID",
+      "sheet_tab": "Trang tính1",
+      "drive_folder_id": "YOUR_GOOGLE_DRIVE_FOLDER_ID",
+      "drive_folder_name": "Tài liệu TG 9HC3A",
+      "header_subject": "Toán cận chuyên - 9HC3A",
+      "form_btvn_url": "https://forms.gle/YOUR_GRADE9_FORM"
+    },
+    {
+      "id": "26TX.7C1",
+      "code": "7C1",
+      "prefix": "TX_7C1",
+      "grade": "7",
+      "profile": "grade7",
+      "subject_type": "mixed",
+      "group": "7C1",
+      "teacher": "Giáo viên B",
+      "schedule": "Chủ Nhật",
+      "sheet_id": "YOUR_GOOGLE_SHEET_ID",
+      "sheet_tab": "Trang tính1",
+      "drive_folder_id": "YOUR_GOOGLE_DRIVE_FOLDER_ID",
+      "drive_folder_name": "Tài liệu TG 7C1",
+      "header_subject": "Toán chất lượng cao - 7C1",
+      "form_btvn_url": "https://forms.gle/YOUR_GRADE7_FORM"
+    }
+  ]
+}

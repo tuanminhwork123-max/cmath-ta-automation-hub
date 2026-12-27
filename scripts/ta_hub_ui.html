@@ -1,0 +1,3240 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CMATH TA Automation Hub — Nguyễn Tuấn Minh</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "surface": "#f7f9fb",
+            "surface-bright": "#f7f9fb",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-low": "#f2f4f6",
+            "surface-container": "#eceef0",
+            "surface-container-high": "#e6e8ea",
+            "surface-container-highest": "#e0e3e5",
+            "surface-variant": "#e0e3e5",
+            "surface-dim": "#d8dadc",
+            "background": "#f7f9fb",
+            "on-surface": "#191c1e",
+            "on-background": "#191c1e",
+            "on-surface-variant": "#434655",
+            "outline": "#747686",
+            "outline-variant": "#c4c5d7",
+            "primary": "#0037b0",
+            "primary-container": "#1d4ed8",
+            "on-primary": "#ffffff",
+            "primary-fixed": "#dce1ff",
+            "primary-fixed-dim": "#b7c4ff",
+            "on-primary-fixed": "#001551",
+            "on-primary-fixed-variant": "#0039b5",
+            "on-primary-container": "#cad3ff",
+            "tertiary": "#003ca3",
+            "tertiary-container": "#0051d6",
+            "on-tertiary": "#ffffff",
+            "tertiary-fixed": "#dbe1ff",
+            "tertiary-fixed-dim": "#b4c5ff",
+            "secondary": "#006a63",
+            "on-secondary": "#ffffff",
+            "secondary-container": "#99efe5",
+            "on-secondary-container": "#006f67",
+            "secondary-fixed": "#9cf2e8",
+            "secondary-fixed-dim": "#80d5cb",
+            "on-secondary-fixed": "#00201d",
+            "on-secondary-fixed-variant": "#00504a",
+            "inverse-surface": "#1e2329",
+            "inverse-on-surface": "#eff1f3",
+            "inverse-primary": "#b7c4ff",
+            "error": "#ba1a1a",
+            "on-error": "#ffffff",
+            "error-container": "#ffdad6",
+            "on-error-container": "#93000a"
+          },
+          borderRadius: {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "2xl": "1rem"
+          },
+          fontFamily: {
+            sans: ["Inter", "Segoe UI", "system-ui", "-apple-system", "sans-serif"],
+            display: ["Plus Jakarta Sans", "Inter", "Segoe UI", "sans-serif"],
+            mono: ["JetBrains Mono", "Consolas", "Courier New", "monospace"]
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --primary: #1d4ed8;
+      --primary-dark: #0037b0;
+      --secondary: #006a63;
+      --surface: #f7f9fb;
+      --card: #ffffff;
+      --border: #d5dae5;
+      --text: #191c1e;
+      --muted: #525866;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    h1, h2, h3, .font-heading {
+      font-family: "Plus Jakarta Sans", "Inter", "Segoe UI", sans-serif;
+    }
+
+    .material-symbols-outlined {
+      font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 20;
+      font-size: 19px;
+      line-height: 1;
+      vertical-align: middle;
+      user-select: none;
+    }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    /* Tab switching */
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; animation: fadeIn 0.14s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Sidebar nav active & default states */
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #434655;
+      font-size: 13.5px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .nav-item:hover {
+      background: #f2f4f6;
+      color: #191c1e;
+    }
+    .nav-item.active {
+      background: #dce1ff;
+      color: #0037b0;
+      font-weight: 600;
+      border-color: #c5d0ff;
+    }
+    .nav-item.active .material-symbols-outlined {
+      font-variation-settings: "FILL" 1, "wght" 500, "GRAD" 0, "opsz" 20;
+      color: #1d4ed8;
+    }
+
+    /* Sidebar status pills */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #eceef0;
+      color: #434655;
+      border: 1px solid #d5dae5;
+      line-height: 1.3;
+    }
+    .pill::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background: #747686;
+      flex-shrink: 0;
+    }
+    .pill.ok {
+      background: #d1fae5;
+      color: #065f46;
+      border-color: #a7f3d0;
+    }
+    .pill.ok::before { background: #059669; }
+    .pill.warn {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #fde68a;
+    }
+    .pill.warn::before { background: #d97706; }
+
+    /* Unified crisp form controls (resilient against Tailwind preflight) */
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #434655;
+      margin-bottom: 5px;
+    }
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid #c4c5d7;
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 13.5px;
+      font-family: inherit;
+      color: #191c1e;
+      background-color: #ffffff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    input[type="date"],
+    select {
+      height: 38px;
+    }
+    select {
+      appearance: auto;
+      padding: 0 10px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 36px;
+    }
+    input[type="date"] { cursor: pointer; }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #1d4ed8;
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+    }
+    input[readonly] {
+      background-color: #f2f4f6;
+      color: #434655;
+      cursor: default;
+    }
+    textarea {
+      resize: vertical;
+      min-height: 78px;
+    }
+    textarea.code-area {
+      font-family: "JetBrains Mono", Consolas, "Courier New", monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+      min-height: 360px;
+      background: #fbfcfd;
+    }
+
+    /* Buttons */
+    button.btn, a.btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: #1d4ed8;
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      text-decoration: none;
+      transition: background-color 0.15s, border-color 0.15s, opacity 0.15s, transform 0.05s;
+    }
+    button.btn:hover, a.btn:hover { background: #1e40af; }
+    button.btn:active { transform: translateY(0.5px); }
+    button.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    button.btn.green { background: #006a63; }
+    button.btn.green:hover { background: #00504a; }
+    button.btn.teal { background: #0f766e; }
+    button.btn.teal:hover { background: #115e59; }
+    button.btn.btn-secondary, a.link-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 13px;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #191c1e;
+      border: 1px solid #c4c5d7;
+      font-size: 13.5px;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+    button.btn.btn-secondary:hover, a.link-btn:hover {
+      background: #f2f4f6;
+      border-color: #9ba1b7;
+    }
+    button.btn.sm {
+      height: 32px;
+      padding: 0 11px;
+      font-size: 12.5px;
+    }
+
+    /* Status callout boxes */
+    .status-box {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      display: none;
+      border: 1px solid transparent;
+    }
+    .status-box.info {
+      display: block;
+      background: #eff6ff;
+      color: #1e3a8a;
+      border-color: #bfdbfe;
+    }
+    .status-box.ok {
+      display: block;
+      background: #ecfdf5;
+      color: #065f46;
+      border-color: #a7f3d0;
+    }
+    .status-box.err {
+      display: block;
+      background: #fef2f2;
+      color: #991b1b;
+      border-color: #fecaca;
+    }
+
+    /* KPI chips & table badges */
+    .stats-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .stat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+    .st-btvn { background: #d1fae5; color: #065f46; border-color: #a7f3d0; }
+    .st-class { background: #dce1ff; color: #0037b0; border-color: #b7c4ff; }
+    .st-manual { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+    .st-locked { background: #eceef0; color: #434655; border-color: #d5dae5; }
+    .st-warn { background: #ffdad6; color: #93000a; border-color: #fca5a5; }
+
+    /* High-density preview table */
+    .table-wrap {
+      overflow-x: auto;
+      max-height: 580px;
+      border: 1px solid #d5dae5;
+      border-radius: 12px;
+      background: #ffffff;
+    }
+    table.sheet-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    table.sheet-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: #f2f4f6;
+      color: #434655;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 10px 10px;
+      text-align: left;
+      border-bottom: 1px solid #d5dae5;
+      white-space: nowrap;
+    }
+    table.sheet-table tbody td {
+      padding: 10px 10px;
+      border-bottom: 1px solid #e6e8ea;
+      vertical-align: top;
+    }
+    tr.row-FILL_BTVN_AND_CLASS { background: #f6fef9; }
+    tr.row-FILL_BTVN_AND_CLASS:hover { background: #ecfdf5; }
+    tr.row-FILL_CLASS_ONLY { background: #f5f8ff; }
+    tr.row-FILL_CLASS_ONLY:hover { background: #ebf1ff; }
+    tr.row-MANUAL_PRESENTATION_NOTE { background: #fffdf5; }
+    tr.row-MANUAL_PRESENTATION_NOTE:hover { background: #fef9e7; }
+    tr.row-LOCKED_EXISTING, tr.row-SKIP_ABSENT { background: #f8fafc; color: #64748b; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .warn-tag {
+      display: block;
+      margin-top: 5px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: #ffdad6;
+      color: #93000a;
+      font-size: 11.5px;
+      font-weight: 500;
+    }
+    .comment-edit {
+      width: 100%;
+      min-width: 340px;
+      min-height: 62px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      padding: 7px 9px;
+      border: 1px solid #c4c5d7;
+      border-radius: 8px;
+      background: #ffffff;
+    }
+    .cell-a1-chip {
+      display: inline-block;
+      margin-top: 2px;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: #eceef0;
+      border: 1px solid #d5dae5;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      color: #434655;
+    }
+
+    /* Unified Dropzone */
+    .dropzone {
+      border: 2px dashed #b7c4ff;
+      border-radius: 12px;
+      padding: 20px 16px;
+      text-align: center;
+      background: #f5f7ff;
+      cursor: pointer;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: #1d4ed8;
+      background: #e8eeff;
+    }
+    .dropzone .dz-title { font-weight: 600; color: #191c1e; font-size: 14px; }
+    .dropzone .dz-sub { font-size: 12.5px; color: #525866; margin-top: 4px; }
+    .dropzone .dz-file { margin-top: 8px; font-size: 12.5px; color: #006a63; font-weight: 600; word-break: break-all; }
+
+    /* Attached file cards in Tab 3 */
+    .file-list { display: flex; flex-direction: column; gap: 8px; }
+    .file-item {
+      display: grid;
+      grid-template-columns: 38px 1fr 34px;
+      gap: 10px;
+      align-items: center;
+      padding: 10px 12px;
+      border: 1px solid #d5dae5;
+      border-radius: 10px;
+      background: #ffffff;
+      transition: background-color 0.15s;
+    }
+    .file-item:hover { background: #f7f9fb; }
+    .file-item .fi-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: #ffdad6;
+      color: #ba1a1a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .file-item .fi-name { font-size: 13px; font-weight: 600; color: #191c1e; word-break: break-word; }
+    .file-item .fi-meta { font-size: 11.5px; color: #525866; margin-top: 2px; }
+    .file-item select { height: 34px; font-size: 12.5px; padding: 4px 8px; }
+    .file-item .fi-del {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: #ba1a1a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.15s;
+    }
+    .file-item .fi-del:hover { background: #ffdad6; }
+
+    /* Per-class clone rows in Tab 2 */
+    .cl-class-row {
+      display: grid;
+      grid-template-columns: 150px 150px 1fr;
+      gap: 8px;
+      align-items: center;
+      padding: 8px 10px;
+      border: 1px solid #e0e3e5;
+      border-radius: 10px;
+      background: #f7f9fb;
+      margin-bottom: 8px;
+    }
+    .cl-class-row label {
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      cursor: pointer;
+      color: #191c1e;
+    }
+    .cl-class-row input[type="date"], .cl-class-row input[type="text"] {
+      height: 34px;
+      font-size: 12.5px;
+      padding: 4px 8px;
+    }
+
+    /* Dark slate terminal tree preview in Tab 3 */
+    .preview-box {
+      background: #1e2329;
+      color: #eff1f3;
+      border: 1px solid #353c47;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.7;
+      overflow-x: auto;
+    }
+    .preview-box .term-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10.5px;
+      letter-spacing: 0.06em;
+      color: #9ca3af;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid rgba(196, 197, 215, 0.22);
+    }
+    .preview-box .hl { color: #b7c4ff; font-weight: 600; }
+    .preview-box .ok { color: #9cf2e8; font-weight: 600; }
+
+    iframe.pdf-view {
+      width: 100%;
+      height: 740px;
+      border: 1px solid #d5dae5;
+      border-radius: 10px;
+      background: #475569;
+    }
+
+    .small-muted { font-size: 12px; color: #525866; }
+
+    /* Sidebar Google Account Popover */
+    .avatar-circle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9999px;
+      background: #16a34a;
+      color: #ffffff;
+      font-weight: 700;
+      text-transform: lowercase;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .avatar-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .account-popover {
+      position: absolute;
+      bottom: calc(100% + 10px);
+      left: 0;
+      width: 276px;
+      background: #ffffff;
+      border: 1px solid #d5dae5;
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.16);
+      z-index: 60;
+      animation: fadeIn 0.14s ease-out;
+    }
+    .account-popover.hidden { display: none; }
+    .popover-action {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 9px 11px;
+      background: #ffffff;
+      border: none;
+      color: #191c1e;
+      font-size: 13px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 0.14s;
+    }
+    .popover-action:hover { background: #f2f4f6; }
+
+    @media (max-width: 1023px) {
+      .file-item { grid-template-columns: 36px 1fr; }
+      .cl-class-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased selection:bg-primary-fixed selection:text-on-primary-fixed">
+
+  <!-- Mobile Top Bar (< 1024px) -->
+  <div class="lg:hidden sticky top-0 z-40 bg-surface-container-lowest border-b border-outline-variant px-4 py-3 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-8 h-8 rounded-lg bg-primary-container text-on-primary flex items-center justify-center overflow-hidden shrink-0">
+        <img src="/assets/cmath-logo.png" alt="CMATH" class="w-full h-full object-contain bg-white p-0.5" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'" />
+        <span style="display:none" class="font-display font-bold">Σ</span>
+      </div>
+      <div class="font-display font-bold text-sm text-on-surface truncate">CMATH TA Hub</div>
+    </div>
+    <button type="button" onclick="toggleMobileSidebar()" class="btn btn-secondary sm">
+      <span class="material-symbols-outlined">menu</span>
+      <span>Menu</span>
+    </button>
+  </div>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="mobileBackdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-slate-900/35 z-40 hidden lg:hidden"></div>
+
+  <!-- Fixed Left Sidebar (272px on Desktop) -->
+  <aside id="appSidebar" class="fixed left-0 top-0 h-screen w-[272px] bg-surface-container-lowest border-r border-outline-variant/80 flex flex-col justify-between p-4 z-50 -translate-x-full lg:translate-x-0 transition-transform duration-200">
+    <div class="flex flex-col gap-6 overflow-y-auto">
+      <!-- Brand Header -->
+      <div class="flex items-center gap-3 px-1.5 pt-1">
+        <div class="w-10 h-10 rounded-xl bg-white border border-outline-variant/80 shadow-xs flex items-center justify-center overflow-hidden shrink-0">
+          <img src="/assets/cmath-logo.png" alt="CMATH Logo" class="w-8 h-8 object-contain" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
+          <div style="display:none" class="w-full h-full bg-primary-container text-on-primary items-center justify-center font-display font-bold text-lg">Σ</div>
+        </div>
+        <div class="min-w-0">
+          <div class="font-display font-bold text-[15.5px] text-on-surface leading-tight truncate">CMATH TA Hub</div>
+          <div class="text-[12px] text-on-surface-variant truncate mt-0.5">Nguyễn Tuấn Minh • Trợ giảng</div>
+        </div>
+      </div>
+
+      <!-- Primary Navigation -->
+      <nav aria-label="Điều hướng chính" class="flex flex-col gap-1.5">
+        <button type="button" class="nav-item active" data-tab="sheets" aria-current="page" onclick="openMainTab('sheets', this)">
+          <span class="material-symbols-outlined">table_chart</span>
+          <span class="truncate">1. Auto Nhận Xét Sheets</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="solve" onclick="openMainTab('solve', this)">
+          <span class="material-symbols-outlined">calculate</span>
+          <span class="truncate">2. Giải &amp; Nhân Bản Đáp Án</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="drive" onclick="openMainTab('drive', this)">
+          <span class="material-symbols-outlined">create_new_folder</span>
+          <span class="truncate">3. Tạo Folder &amp; Push Drive</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="settings" onclick="openMainTab('settings', this)">
+          <span class="material-symbols-outlined">tune</span>
+          <span class="truncate">4. Lớp Học &amp; Mẫu Nhận Xét</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Bottom Sidebar: Dynamic Classes Summary + Google Account Bar & Popover -->
+    <div class="flex flex-col gap-2.5 shrink-0 pt-3 border-t border-outline-variant/70">
+      <!-- Dynamic Active Classes Card -->
+      <div id="sidebarClassesCard" class="bg-surface-container-low/80 border border-outline-variant/70 rounded-xl px-3 py-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span id="sidebarClassesCount" class="text-[10.5px] font-bold tracking-wider text-on-surface-variant uppercase">ĐANG TẢI LỚP...</span>
+          <button type="button" onclick="openAddClassFromSidebar()" class="text-[11px] font-semibold text-primary-container hover:underline bg-transparent border-0 p-0 cursor-pointer">+ Thêm lớp</button>
+        </div>
+        <div id="sidebarClassesCodes" class="text-[12.5px] font-semibold text-on-surface mt-1 leading-snug">...</div>
+        <div id="sidebarDeadlinesWrap" class="mt-2 pt-2 border-t border-outline-variant/60 space-y-1 text-[11.5px]"></div>
+      </div>
+
+      <!-- Google Account Profile Widget + Popover -->
+      <div id="accountWidget" class="relative">
+        <!-- Account Popover (appears above bottom profile bar) -->
+        <div id="accountPopover" class="account-popover hidden" role="dialog" aria-label="Tài khoản Google" onclick="event.stopPropagation()">
+          <div class="text-[11.5px] font-semibold text-on-surface-variant px-1 mb-2">Tài khoản Google</div>
+
+          <!-- Account Identity Card -->
+          <div class="flex items-center gap-2.5 p-2.5 rounded-xl bg-surface-container-low border border-outline-variant/70 mb-2.5">
+            <div id="popAvatar" class="avatar-circle w-10 h-10 text-[17px]">t</div>
+            <div class="min-w-0 flex-1">
+              <div id="popUserName" class="font-display font-bold text-[13.5px] text-on-surface truncate">Chưa đăng nhập</div>
+              <div id="popUserEmail" class="text-[11.5px] text-on-surface-variant truncate">—</div>
+            </div>
+          </div>
+
+          <!-- Switch / Sign Out Group -->
+          <div class="rounded-xl border border-outline-variant/80 overflow-hidden divide-y divide-outline-variant/60 mb-2">
+            <button type="button" class="popover-action" onclick="startGoogleOAuth(true)">
+              <span class="w-6 h-6 rounded-full bg-primary-fixed text-primary-container inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined" style="font-size:16px">add</span>
+              </span>
+              <span>Thêm / Đổi tài khoản khác</span>
+            </button>
+            <button type="button" class="popover-action text-error" onclick="logoutGoogleOAuth()">
+              <span class="w-6 h-6 inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined" style="font-size:18px">logout</span>
+              </span>
+              <span>Đăng xuất</span>
+            </button>
+          </div>
+
+          <!-- Manage Google Account Link -->
+          <a href="https://myaccount.google.com" target="_blank" class="popover-action rounded-xl border border-outline-variant/80 mb-2">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.44a5.5 5.5 0 0 1-2.39 3.61v3h3.87c2.26-2.08 3.57-5.15 3.57-8.64z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.71-4.95H1.29v3.09A12 12 0 0 0 12 24z"/>
+              <path fill="#FBBC05" d="M5.29 14.29a7.2 7.2 0 0 1 0-4.58V6.62H1.29a12 12 0 0 0 0 10.76l4-3.09z"/>
+              <path fill="#EA4335" d="M12 4.77c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.29 6.62l4 3.09c.94-2.84 3.59-4.94 6.71-4.94z"/>
+            </svg>
+            <span>Quản lý Tài khoản Google</span>
+          </a>
+
+          <div class="pt-1">
+            <span id="authBadge" class="pill warn">Google: Đang kiểm tra...</span>
+          </div>
+        </div>
+
+        <!-- Signed-in Compact Profile Row -->
+        <div id="accountMenuBtn" role="button" tabindex="0" onclick="toggleAccountPopover(event)" onkeydown="if(event.key==='Enter'||event.key===' '){toggleAccountPopover(event);}" class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl hover:bg-surface-container-low border border-transparent hover:border-outline-variant/70 cursor-pointer transition-colors">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div id="sbAvatar" class="avatar-circle w-8 h-8 text-[14px]">t</div>
+            <div class="min-w-0">
+              <div id="sbUserName" class="text-[13.5px] font-semibold text-on-surface truncate">Đang kiểm tra...</div>
+              <div id="sbUserSub" class="text-[11px] text-on-surface-variant truncate">Google Workspace</div>
+            </div>
+          </div>
+          <button type="button" title="Quản lý lớp & cài đặt" onclick="event.stopPropagation(); closeAccountPopover(); openMainTab('settings');" class="w-7 h-7 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface inline-flex items-center justify-center border-0 bg-transparent cursor-pointer shrink-0">
+            <span class="material-symbols-outlined" style="font-size:18px">settings</span>
+          </button>
+        </div>
+
+        <!-- Signed-out 1-Click Google Sign-In Button -->
+        <button id="accountSignInBtn" type="button" onclick="startGoogleOAuth(false)" style="display:none" class="w-full flex items-center justify-center gap-2.5 py-2.5 px-3 rounded-xl bg-white border border-outline-variant hover:bg-surface-container-low text-on-surface font-semibold text-[13px] cursor-pointer shadow-xs transition-colors">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.44a5.5 5.5 0 0 1-2.39 3.61v3h3.87c2.26-2.08 3.57-5.15 3.57-8.64z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.71-4.95H1.29v3.09A12 12 0 0 0 12 24z"/>
+            <path fill="#FBBC05" d="M5.29 14.29a7.2 7.2 0 0 1 0-4.58V6.62H1.29a12 12 0 0 0 0 10.76l4-3.09z"/>
+            <path fill="#EA4335" d="M12 4.77c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.29 6.62l4 3.09c.94-2.84 3.59-4.94 6.71-4.94z"/>
+          </svg>
+          <span>Đăng nhập với Google</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace Shell -->
+  <div class="lg:pl-[272px] min-h-screen flex flex-col">
+    <!-- Contextual Sticky Top Bar -->
+    <header class="sticky top-0 z-30 bg-surface-container-lowest/95 backdrop-blur border-b border-outline-variant/80 px-5 lg:px-7 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2.5 min-w-0">
+        <h1 id="pageTitle" class="font-display font-bold text-[19px] text-on-surface tracking-tight m-0">Điền Nhận Xét Học Sinh Tự Động</h1>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <a id="shOpenLink" class="link-btn" href="#" target="_blank" style="display:none">
+          <span>Mở Google Sheet</span>
+          <span class="material-symbols-outlined text-on-surface-variant" style="font-size:16px">open_in_new</span>
+        </a>
+        <a id="drHeaderDriveLink" class="link-btn" href="#" target="_blank" style="display:none">
+          <span>Mở Google Drive</span>
+          <span class="material-symbols-outlined text-on-surface-variant" style="font-size:16px">open_in_new</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Content Canvas -->
+    <main class="flex-1 p-5 lg:p-6 max-w-[1620px] w-full mx-auto">
+
+      <!-- ==================== TAB 1: GOOGLE SHEETS AUTO COMMENT ==================== -->
+      <section id="tab-sheets" class="tab-pane active space-y-4">
+        <!-- Filter & Topic Control Card -->
+        <div class="bg-surface-container-lowest border border-outline-variant/80 rounded-xl p-5 shadow-xs space-y-4">
+          <div class="grid grid-cols-12 gap-3.5 items-end">
+            <div class="col-span-12 md:col-span-4 xl:col-span-3">
+              <label class="field-label" for="shClass">Lớp cố định</label>
+              <select id="shClass" onchange="onSheetClassChange()"></select>
+            </div>
+            <div class="col-span-12 md:col-span-4 xl:col-span-3">
+              <button type="button" class="btn w-full" id="btnLoadSessions" onclick="loadSessions(true)">
+                <span class="material-symbols-outlined">sync</span>
+                <span>Tải Danh Sách Buổi Từ Sheet</span>
+              </button>
+            </div>
+            <div class="col-span-12 md:col-span-4 xl:col-span-4">
+              <label class="field-label" for="shSession">Chọn buổi học trên Trang tính1</label>
+              <select id="shSession" onchange="onSessionSelected()">
+                <option value="">-- Bấm "Tải Danh Sách Buổi" --</option>
+              </select>
+            </div>
+            <div class="col-span-12 xl:col-span-2" id="shSubjectWrap">
+              <label class="field-label" for="shSubjectMode">Phân môn lỗi sai (Đại / Hình)</label>
+              <select id="shSubjectMode">
+                <option value="auto">Tự động theo lớp &amp; bài</option>
+                <option value="algebra">Toán Đại / Số học</option>
+                <option value="geometry">Toán Hình học</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-12 gap-3.5 items-end">
+            <div class="col-span-12 md:col-span-5">
+              <label class="field-label" for="shPrevRaw">Nội dung buổi trước gốc (trên Sheet)</label>
+              <input type="text" id="shPrevRaw" readonly />
+            </div>
+            <div class="col-span-12 md:col-span-4">
+              <label class="field-label" for="shCoreTopic">Chuyên đề rút gọn {ten_bai} (tự cắt số 1, 2, 3 — sửa nhanh được)</label>
+              <input type="text" id="shCoreTopic" placeholder="VD: tứ giác nội tiếp" />
+            </div>
+            <div class="col-span-12 md:col-span-3">
+              <button type="button" class="btn teal w-full" id="btnPreviewSheet" onclick="previewSheetComments()">
+                <span class="material-symbols-outlined">visibility</span>
+                <span>Xem Trước Nhận Xét (Preview)</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="shStatus" class="status-box"></div>
+        </div>
+
+        <!-- Preview Stats, Bulk Actions & Sticky-Header Data Table -->
+        <div id="shPreviewWrap" style="display:none" class="space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-surface-container-lowest border border-outline-variant/80 rounded-xl p-4 shadow-xs">
+            <div class="stats-bar" id="shStatsBar"></div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" class="btn btn-secondary sm" onclick="toggleAllSelectable(true)">Chọn tất cả ô auto</button>
+              <button type="button" class="btn btn-secondary sm" onclick="toggleAllSelectable(false)">Bỏ chọn tất cả</button>
+              <button type="button" class="btn green" id="btnApplySheet" onclick="applySheetComments()">
+                <span class="material-symbols-outlined">cloud_upload</span>
+                <span>Xác Nhận Ghi Lên Google Sheets</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="text-[12px] text-on-surface-variant px-1">
+            Xanh lá: Điền BTVN + Trên lớp • Xanh dương: Điền 1 dòng Trên lớp • Vàng: Trình bày Trung bình/Yếu (để trống cho bạn tự note) • Xám: Đã có nhận xét / Nghỉ học
+          </div>
+
+          <div class="table-wrap shadow-xs">
+            <table class="sheet-table">
+              <thead>
+                <tr>
+                  <th style="width:46px;text-align:center">Ghi</th>
+                  <th style="width:50px">STT</th>
+                  <th style="min-width:175px">Học sinh</th>
+                  <th style="width:76px">Tham gia</th>
+                  <th style="min-width:100px">Đã làm / Đúng</th>
+                  <th style="min-width:105px">Bài sai / Thiếu</th>
+                  <th style="min-width:115px">Trình bày / Kĩ năng</th>
+                  <th style="min-width:150px">Trạng thái</th>
+                  <th style="min-width:360px">Nội dung ghi vào cột Nhận xét HS (có thể sửa trực tiếp)</th>
+                </tr>
+              </thead>
+              <tbody id="shPreviewBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: SOLVE & CLONE PDF ==================== -->
+      <section id="tab-solve" class="tab-pane">
+        <div class="grid grid-cols-12 gap-5 items-start">
+          <!-- Left Controls Column -->
+          <div class="col-span-12 xl:col-span-5 space-y-5">
+            <!-- Card 1: Solve Single Class -->
+            <div class="bg-surface-container-lowest border border-outline-variant/80 rounded-xl p-5 shadow-xs space-y-4">
+              <div class="flex items-center gap-2.5 pb-3 border-b border-outline-variant/70">
+                <span class="material-symbols-outlined text-primary-container" style="font-size:22px">functions</span>
+                <h2 class="font-display font-bold text-[15.5px] text-on-surface m-0">Giải Đáp Án BTVN Theo Từng Lớp</h2>
+              </div>
+
+              <div class="grid grid-cols-12 gap-3">
+                <div class="col-span-12 sm:col-span-8">
+                  <label class="field-label" for="svClass">Chọn lớp cần làm đáp án (tự khóa Lớp 9 / Lớp 7)</label>
+                  <select id="svClass" onchange="onSolveClassChange()"></select>
+                </div>
+                <div class="col-span-12 sm:col-span-4">
+                  <label class="field-label" for="svModel">Model giải đề</label>
+                  <select id="svModel">
+                    <option value="gemini-4-neon" selected>Antigravity Pro (Neon)</option>
+                    <option value="gemini-4-hydrogen">Antigravity Flash (Nhanh)</option>
+                    <option value="gemini-4-carbon">Gemini 4 Carbon</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-12 gap-3">
+                <div class="col-span-12 sm:col-span-6">
+                  <label class="field-label" for="svAssignedDate">Ngày ra đề / giao BTVN (lịch)</label>
+                  <input type="date" id="svAssignedDate" onclick="openDatePicker(this)" onchange="onSolveDateChange()" />
+                </div>
+                <div class="col-span-12 sm:col-span-6">
+                  <label class="field-label" for="svReviewDate">Ngày chữa bài (mặc định +7 ngày)</label>
+                  <input type="date" id="svReviewDate" onclick="openDatePicker(this)" />
+                </div>
+                <div class="col-span-12">
+                  <label class="field-label" for="svTopicTitle">Nội dung bài học / Chủ đề (Header phiếu &amp; Google Form)</label>
+                  <input type="text" id="svTopicTitle" placeholder="VD: TỨ GIÁC NỘI TIẾP (BUỔI 3)" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-12 gap-3">
+                <div class="col-span-12 sm:col-span-7">
+                  <label class="field-label" for="svBtvnList">Danh sách BTVN của lớp này</label>
+                  <input type="text" id="svBtvnList" placeholder="VD: Bài 6 đến Bài 12 (phần BTVN)." />
+                </div>
+                <div class="col-span-12 sm:col-span-5">
+                  <label class="field-label" for="svOutName">Tên file xuất (tùy chọn)</label>
+                  <input type="text" id="svOutName" placeholder="VD: 9HC1A_buoi26" />
+                </div>
+              </div>
+
+              <div>
+                <label class="field-label">Kéo-thả file đề bài (PDF, ảnh chụp, Word .docx)</label>
+                <div class="dropzone" id="dzSolve" onclick="document.getElementById('svFiles').click()">
+                  <div class="w-9 h-9 mx-auto mb-2 rounded-full bg-primary-fixed text-primary flex items-center justify-center">
+                    <span class="material-symbols-outlined">upload_file</span>
+                  </div>
+                  <div class="dz-title">Kéo thả file đề bài vào đây hoặc bấm để chọn</div>
+                  <div class="dz-sub">Hỗ trợ .pdf, .png, .jpg, .docx, .tex</div>
+                  <div class="dz-file" id="dzSolveLabel">Chưa chọn file</div>
+                  <input type="file" id="svFiles" multiple accept=".png,.jpg,.jpeg,.webp,.pdf,.docx,.txt,.tex" style="display:none" />
+                </div>
+              </div>
+
+              <div>
+                <label class="field-label" for="svProblemText">Hoặc dán đề bài / ghi chú yêu cầu riêng cho lớp này</label>
+                <textarea id="svProblemText" placeholder="Dán đề toán hoặc ghi chú thêm nếu cần..."></textarea>
+              </div>
+
+              <label class="inline-flex items-center gap-2.5 text-[13px] text-on-surface cursor-pointer select-none">
+                <input type="checkbox" id="svVisionCheck" checked class="w-4 h-4 rounded border-outline-variant text-primary-container focus:ring-primary-fixed" />
+                <span>Bật Vision Check tự soi ảnh PNG chống đè nhãn hình vẽ</span>
+              </label>
+
+              <label class="flex items-center gap-2.5 text-[13px] text-on-surface cursor-pointer select-none p-2.5 rounded-lg bg-emerald-50/80 border border-emerald-200/80">
+                <input type="checkbox" id="svAutoSubmitForm" checked class="w-4 h-4 rounded border-outline-variant text-secondary focus:ring-secondary-fixed" />
+                <span><b>Tự động nộp Google Form ngay khi xuất PDF xong</b> <span class="text-[11.5px] text-on-surface-variant" id="svFormEmailHint"></span></span>
+              </label>
+
+              <div class="flex flex-wrap gap-2.5 pt-1">
+                <button type="button" class="btn flex-1" id="btnRunSolve" onclick="runSolve()">
+                  <span class="material-symbols-outlined">auto_awesome</span>
+                  <span>Giải Đề &amp; Xuất PDF (AI + pdfLaTeX)</span>
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="refreshBootstrap()">
+                  <span class="material-symbols-outlined">refresh</span>
+                  <span>Tải lại output/</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Card 2: Clone / Rename Header per Class -->
+            <div class="bg-surface-container-lowest border border-outline-variant/80 rounded-xl p-5 shadow-xs space-y-3.5">
+              <div class="flex items-center gap-2.5 pb-3 border-b border-outline-variant/70">
+                <span class="material-symbols-outlined text-secondary" style="font-size:22px">content_copy</span>
+                <h3 class="font-display font-bold text-[15px] text-on-surface m-0">Xuất PDF Chuẩn Tên / Đổi Header Từ File .tex</h3>
+              </div>
+
+              <div class="small-muted">
+                Tích chọn <b>1 lớp</b> (nếu bài tập khác nhau) hoặc tích chọn <b>nhiều lớp</b> (nếu tuần đó trùng bài), chọn ngày giao trên lịch cho từng lớp.
+              </div>
+
+              <div>
+                <label class="field-label" for="clSourceTex">Chọn file .tex nguồn trong <code>output/</code></label>
+                <select id="clSourceTex" onchange="loadSelectedTexToEditor()"></select>
+              </div>
+
+              <div>
+                <label class="field-label" for="clTopicTitle">Nội dung bài học điền vào Google Form (tự đọc từ đầu phiếu .tex)</label>
+                <input type="text" id="clTopicTitle" placeholder="VD: TỨ GIÁC NỘI TIẾP (BUỔI 3)" />
+              </div>
+
+              <div id="clClassList" class="pt-1 space-y-2"></div>
+
+              <label class="flex items-center gap-2.5 text-[13px] text-on-surface cursor-pointer select-none p-2.5 rounded-lg bg-emerald-50/80 border border-emerald-200/80">
+                <input type="checkbox" id="clAutoSubmitForm" checked class="w-4 h-4 rounded border-outline-variant text-secondary focus:ring-secondary-fixed" />
+                <span><b>Lớp nào xuất PDF xong tự động nộp Google Form luôn</b></span>
+              </label>
+
+              <div>
+                <button type="button" class="btn green w-full" id="btnCloneSelected" onclick="runCloneSelectedClasses()">
+                  <span class="material-symbols-outlined">picture_as_pdf</span>
+                  <span>Xuất PDF Chuẩn Tên Cho Các Lớp Đã Chọn</span>
+                </button>
+              </div>
+
+              <div id="svStatus" class="status-box"></div>
+            </div>
+
+            <!-- Card 3: Standalone Google Form Submission & History -->
+            <div class="bg-surface-container-lowest border border-outline-variant/80 rounded-xl p-5 shadow-xs space-y-3.5" id="formSubmitCard">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-outline-variant/70">
+                <div class="flex items-center gap-2">
+                  <span class="material-symbols-outlined text-primary-container" style="font-size:21px">assignment_turned_in</span>
+                  <h3 class="font-display font-bold text-[15px] text-on-surface m-0">Nộp Google Form Đáp Án BTVN</h3>
+                </div>
+                <span id="fmSessionPill" class="pill ok" style="width:auto">Chrome Form: Sẵn sàng</span>
+              </div>
+
+              <div class="flex flex-wrap gap-2">
+                <button type="button" class="btn btn-secondary sm" onclick="checkFormSessionStatus()">
+                  <span class="material-symbols-outlined" style="font-size:16px">verified_user</span>
+                  <span>Kiểm tra phiên</span>
+                </button>
+                <button type="button" class="btn btn-secondary sm" onclick="openFormLoginWindow()">
+                  <span class="material-symbols-outlined" style="font-size:16px">login</span>
+                  <span>Đăng nhập Google Form</span>
+                </button>
+                <button type="button" class="btn btn-secondary sm" onclick="inspectAllForms()">
+                  <span class="material-symbols-outlined" style="font-size:16px">manage_search</span>
+                  <span>Quét lại 4 Form</span>
+                </button>
+              </div>
+
+              <div class="grid grid-cols-12 gap-2.5">
+                <div class="col-span-12 sm:col-span-6">
+                  <label class="field-label" for="fmClass">Lớp cần nộp Form</label>
+                  <select id="fmClass"></select>
+                </div>
+                <div class="col-span-12 sm:col-span-6">
+                  <label class="field-label" for="fmMode">Chế độ nộp</label>
+                  <select id="fmMode">
+                    <option value="auto_submit" selected>Tự động Gửi luôn (Mặc định)</option>
+                    <option value="review_before_submit">Mở Chrome điền sẵn — chờ tôi bấm Gửi</option>
+                  </select>
+                </div>
+                <div class="col-span-12">
+                  <label class="field-label" for="fmPdfSelect">File PDF đáp án trong <code>output/</code></label>
+                  <select id="fmPdfSelect"></select>
+                </div>
+                <div class="col-span-12">
+                  <label class="field-label" for="fmTopic">Nội dung bài học *</label>
+                  <input type="text" id="fmTopic" placeholder="VD: TỨ GIÁC NỘI TIẾP (BUỔI 3)" />
+                </div>
+                <div class="col-span-12 sm:col-span-6">
+                  <label class="field-label" for="fmAssignedDate">Ngày ra đề *</label>
+                  <input type="date" id="fmAssignedDate" onclick="openDatePicker(this)" onchange="onFmAssignedDateChange()" />
+                </div>
+                <div class="col-span-12 sm:col-span-6">
+                  <label class="field-label" for="fmReviewDate">Ngày chữa bài *</label>
+                  <input type="date" id="fmReviewDate" onclick="openDatePicker(this)" />
+                </div>
+              </div>
+
+              <button type="button" class="btn w-full" id="btnManualFormSubmit" onclick="runManualFormSubmit()">
+                <span class="material-symbols-outlined">send</span>
+                <span>Nộp Google Form Đáp Án Ngay</span>
+              </button>
+
+              <div id="fmStatus" class="status-box"></div>
+
+              <div class="pt-2 border-t border-outline-variant/60 space-y-1.5">
+                <div class="text-[12px] font-semibold text-on-surface-variant">Lịch sử nộp Form gần đây</div>
+                <div id="fmHistoryList" class="text-[12px] space-y-1 text-on-surface-variant">Chưa có lượt nộp nào.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Preview Column (PDF + LaTeX Editor) -->
+          <div class="col-span-12 xl:col-span-7 bg-surface-container-lowest border border-outline-variant/80 rounded-xl p-5 shadow-xs space-y-3.5 xl:sticky xl:top-[76px]">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-outline-variant/70">
+              <div class="inline-flex p-1 rounded-xl bg-surface-container-low border border-outline-variant/70 gap-1">
+                <button type="button" class="btn sm" id="btnSubPdf" onclick="switchSolveView('pdf')">
+                  <span class="material-symbols-outlined" style="font-size:17px">picture_as_pdf</span>
+                  <span>Xem Trước PDF</span>
+                </button>
+                <button type="button" class="btn btn-secondary sm" id="btnSubTex" onclick="switchSolveView('tex')">
+                  <span class="material-symbols-outlined" style="font-size:17px">code</span>
+                  <span>Sửa Mã LaTeX (.tex)</span>
+                </button>
+              </div>
+              <button type="button" class="btn teal sm" id="btnRecompile" style="display:none" onclick="recompileTex()">
+                <span class="material-symbols-outlined" style="font-size:17px">build</span>
+                <span>Lưu &amp; Biên Dịch Lại pdfLaTeX</span>
+              </button>
+            </div>
+            <iframe id="pdfFrame" class="pdf-view" src="about:blank"></iframe>
+            <div id="texWrap" style="display:none">
+              <input type="hidden" id="curTexPath" />
+              <textarea id="texEditor" class="code-area" style="min-height:680px"></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: CREATE DRIVE FOLDER & PUSH ==================== -->
+      <section id="tab-drive" class="tab-pane">
+        <div class="grid grid-cols-12 gap-5 items-start">
+          <!-- Left Card (58% -> 7 cols) -->
+          <div class="col-span-12 xl:col-span-7 bg-surface-container-lowest border border-outline-variant/80 rounded-xl p-5 shadow-xs space-y-4">
+            <div class="flex items-center gap-2.5 pb-3.5 border-b border-outline-variant/70">
+              <span class="material-symbols-outlined text-primary-container" style="font-size:22px">drive_folder_upload</span>
+              <h2 class="font-display font-bold text-[15.5px] text-on-surface m-0">Tạo Folder Buổi Mới &amp; Push Tài Liệu Lên Drive</h2>
+            </div>
+
+            <!-- Row 1: Class Selector + Auto Suggest -->
+            <div class="grid grid-cols-12 gap-3 items-end">
+              <div class="col-span-12 md:col-span-7">
+                <label class="field-label" for="drClass">Lớp học trên Google Drive</label>
+                <select id="drClass" onchange="onDriveClassChange()"></select>
+              </div>
+              <div class="col-span-12 md:col-span-5">
+                <button type="button" class="btn btn-secondary w-full" onclick="suggestNextBuoiFromDrive()">
+                  <span class="material-symbols-outlined text-primary-container">auto_fix_high</span>
+                  <span>Tự Gợi Ý Số Buổi Từ Drive</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Row 2: 3-Column Metadata -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+              <div>
+                <label class="field-label" for="drBuoiNum">Số buổi</label>
+                <input type="number" id="drBuoiNum" min="1" value="26" oninput="updateDriveNamePreview()" class="tabular-nums" />
+              </div>
+              <div>
+                <label class="field-label" for="drCurDate">Ngày buổi học mới</label>
+                <input type="date" id="drCurDate" onclick="openDatePicker(this)" onchange="onDriveCurDateChange()" class="tabular-nums" />
+              </div>
+              <div>
+                <label class="field-label" for="drPrevDate">Ngày buổi trước (BTVN)</label>
+                <input type="date" id="drPrevDate" onclick="openDatePicker(this)" onchange="updateDriveNamePreview()" class="tabular-nums" />
+              </div>
+            </div>
+
+            <!-- Row 3: Lesson Topic -->
+            <div>
+              <label class="field-label" for="drTopicName">Tên bài học buổi mới</label>
+              <input type="text" id="drTopicName" placeholder="VD: Tứ giác nội tiếp 4" oninput="updateDriveNamePreview()" />
+            </div>
+
+            <!-- Row 4: Unified Single Multi-File PDF Dropzone -->
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-[13px] font-semibold text-on-surface">Kéo-Thả Tất Cả File Của Buổi Học Vào 1 Ô Duy Nhất</span>
+                <button type="button" class="btn btn-secondary sm" onclick="clearDriveFiles()">Xóa hết ds file</button>
+              </div>
+
+              <div class="dropzone" id="dzBundle" onclick="document.getElementById('fileBundle').click()">
+                <div class="w-10 h-10 mx-auto mb-2 rounded-full bg-primary-fixed text-primary flex items-center justify-center">
+                  <span class="material-symbols-outlined" style="font-size:22px">cloud_upload</span>
+                </div>
+                <div class="dz-title">Kéo-thả cùng lúc nhiều file PDF vào đây (Vở ghi + Phiếu bài + Đáp án BTVN)</div>
+                <div class="dz-sub">Thả 1 lần nhiều file PDF — Hệ thống luôn giữ nguyên tên gốc của từng file khi đẩy lên Google Drive</div>
+                <input type="file" id="fileBundle" multiple accept=".pdf" style="display:none" />
+              </div>
+
+              <!-- Quick attach from output/ -->
+              <div class="grid grid-cols-12 gap-2.5 items-center">
+                <div class="col-span-12 sm:col-span-8">
+                  <select id="drSelectOutputPdf">
+                    <option value="">-- Hoặc thêm nhanh file Đáp án PDF vừa xuất từ output/ --</option>
+                  </select>
+                </div>
+                <div class="col-span-12 sm:col-span-4">
+                  <button type="button" class="btn btn-secondary w-full" onclick="attachSelectedOutputPdf()">
+                    <span class="material-symbols-outlined text-primary-container" style="font-size:17px">attach_file</span>
+                    <span>Đính Kèm File Này</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Row 5: Attached File List -->
+            <div id="drFileList" class="file-list"></div>
+
+            <!-- Row 6: Merge Option + Publish CTA -->
+            <div class="pt-3.5 border-t border-outline-variant/70 space-y-3.5">
+              <label class="inline-flex items-center gap-2.5 text-[13.5px] text-on-surface cursor-pointer select-none">
+                <input type="checkbox" id="drMergeWorksheetToNotes" onchange="updateDriveNamePreview()" class="w-4 h-4 rounded border-outline-variant text-primary-container focus:ring-primary-fixed" />
+                <span>Ghép Phiếu bài đặt lên trang đầu file Vở ghi</span>
+              </label>
+
+              <div class="flex flex-wrap items-center gap-2.5">
+                <button type="button" class="btn green flex-1 min-w-[240px]" id="btnPublishDrive" onclick="publishToDrive()">
+                  <span class="material-symbols-outlined">cloud_done</span>
+                  <span>Tạo Folder &amp; Push Tất Cả Lên Google Drive</span>
+                </button>
+                <button type="button" class="btn teal" id="btnSubmitFormFromDrive" onclick="submitFormFromDriveTab()">
+                  <span class="material-symbols-outlined">send</span>
+                  <span>Nộp Form Đáp Án Tự Động</span>
+                </button>
+                <a id="drFormBtvnLink" class="link-btn" href="#" target="_blank">
+                  <span>Mở Form Nộp Đáp Án Khối</span>
+                  <span class="material-symbols-outlined text-on-surface-variant" style="font-size:16px">open_in_new</span>
+                </a>
+              </div>
+            </div>
+
+            <div id="drStatus" class="status-box"></div>
+          </div>
+
+          <!-- Right Card (42% -> 5 cols): Dark Terminal Tree Preview + Zalo Message -->
+          <div class="col-span-12 xl:col-span-5 bg-surface-container-lowest border border-outline-variant/80 rounded-xl p-5 shadow-xs space-y-4">
+            <div class="flex items-center gap-2.5 pb-3.5 border-b border-outline-variant/70">
+              <span class="material-symbols-outlined text-primary-container" style="font-size:22px">account_tree</span>
+              <h2 class="font-display font-bold text-[15.5px] text-on-surface m-0">Xem Trước Tên Chuẩn CMATH &amp; Tin Nhắn Zalo</h2>
+            </div>
+
+            <div class="small-muted">
+              Hệ thống tự động tạo Folder buổi mới chuẩn nội quy CLB và tải lên toàn bộ file với <b>đúng tên gốc</b> (tuyệt đối không chạm vào file Mục lục).
+            </div>
+
+            <div class="preview-box" id="drNamePreview"></div>
+
+            <div id="drExistingFolders" class="text-[12.5px] text-on-surface-variant"></div>
+
+            <div class="pt-3 border-t border-outline-variant/70 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <label class="field-label m-0" for="drZaloMsg">Mẫu Tin Nhắn Zalo Gửi Phụ Huynh</label>
+                <span class="text-[11.5px] font-semibold text-secondary">Tự động cập nhật theo buổi</span>
+              </div>
+              <textarea id="drZaloMsg" style="min-height:125px" class="bg-surface-container-low/60"></textarea>
+              <button type="button" class="btn w-full" onclick="copyZaloMsg()">
+                <span class="material-symbols-outlined">content_copy</span>
+                <span>Copy Mẫu Tin Nhắn Zalo</span>
+              </button>
+            </div>
+
+            <div id="drResultLinks"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: DYNAMIC CLASS MANAGER & TEMPLATES ==================== -->
+      <section id="tab-settings" class="tab-pane space-y-5">
+        <!-- Card 1: Full Dynamic Class Manager -->
+        <div class="bg-surface-container-lowest border border-outline-variant/80 rounded-xl p-5 shadow-xs space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-outline-variant/70">
+            <div class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-secondary" style="font-size:22px">school</span>
+              <div>
+                <h2 class="font-display font-bold text-[15.5px] text-on-surface m-0">Quản Lý Danh Sách Lớp Học (Thêm / Sửa / Xóa Tự Do)</h2>
+                <div class="small-muted">Tự do thêm lớp mới cho năm học sau hoặc chia sẻ tool cho bạn bè tự nhập lớp của mình — dán nguyên link Google Sheet &amp; Folder Drive.</div>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" class="btn" id="btnToggleAddClass" onclick="toggleAddClassDrawer()">
+                <span class="material-symbols-outlined">add</span>
+                <span>Thêm Lớp Mới</span>
+              </button>
+              <button type="button" class="btn green" onclick="saveClassesConfig()">
+                <span class="material-symbols-outlined">save</span>
+                <span>Lưu Danh Sách Lớp</span>
+              </button>
+              <button type="button" class="btn btn-secondary" onclick="autoFind7C1Folder()">
+                <span class="material-symbols-outlined text-primary-container">search</span>
+                <span>Tự Tìm Folder 7C1</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Collapsible Add New Class Drawer -->
+          <div id="addClassDrawer" style="display:none" class="p-4 rounded-xl bg-primary-fixed/25 border border-primary-fixed-dim space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="font-display font-bold text-[14px] text-primary">Thêm Lớp Học Mới Vào Hệ Thống</div>
+              <button type="button" class="btn btn-secondary sm" onclick="toggleAddClassDrawer(false)">Đóng</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div>
+                <label class="field-label" for="newClsId">Mã lớp đầy đủ *</label>
+                <input type="text" id="newClsId" placeholder="VD: 26TX.8HC1" oninput="onNewClassIdInput()" />
+              </div>
+              <div>
+                <label class="field-label" for="newClsGrade">Khối lớp (khóa kiến thức)</label>
+                <select id="newClsGrade" onchange="onNewClassGradeChange()">
+                  <option value="9" selected>Lớp 9</option>
+                  <option value="8">Lớp 8</option>
+                  <option value="7">Lớp 7</option>
+                  <option value="6">Lớp 6</option>
+                  <option value="THPT">THPT (Lớp 10–12)</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="newClsSubject">Phân môn nhận xét</label>
+                <select id="newClsSubject">
+                  <option value="geometry">Hình học</option>
+                  <option value="algebra">Đại số / Số học</option>
+                  <option value="mixed" selected>Tổng hợp (tự nhận diện)</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="newClsProfile">Bộ mẫu nhận xét</label>
+                <select id="newClsProfile">
+                  <option value="grade9" selected>Mẫu chuẩn chung (Khối 6–9 — Đại &amp; Hình)</option>
+                  <option value="grade7">Mẫu lớp cô dạy (Khối 6–9 — 'vở ghi của cô')</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="newClsTeacher">Giáo viên</label>
+                <input type="text" id="newClsTeacher" placeholder="VD: Hà Huy Khôi" />
+              </div>
+              <div>
+                <label class="field-label" for="newClsSchedule">Lịch học</label>
+                <input type="text" id="newClsSchedule" placeholder="VD: Tối Thứ 5" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="field-label" for="newClsHeader">Tiêu đề lớp trên đầu phiếu PDF đáp án</label>
+                <input type="text" id="newClsHeader" placeholder="Tự gợi ý theo mã lớp, VD: Toán cận chuyên - 8HC1" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="field-label" for="newClsSheet">Link hoặc ID Google Sheet điểm danh</label>
+                <input type="text" id="newClsSheet" placeholder="Dán link https://docs.google.com/spreadsheets/d/..." />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="field-label" for="newClsFolder">Link hoặc ID Folder Google Drive của lớp</label>
+                <input type="text" id="newClsFolder" placeholder="Dán link https://drive.google.com/drive/folders/..." />
+              </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-1">
+              <button type="button" class="btn green" onclick="createNewClass()">
+                <span class="material-symbols-outlined">check</span>
+                <span>Thêm Lớp &amp; Lưu Ngay</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="classesConfigList" class="grid grid-cols-1 xl:grid-cols-2 gap-3.5"></div>
+          <div id="setClassesStatus" class="status-box"></div>
+        </div>
+
+        <!-- Card 1.5: Thanh Xuân Google Form Links Registry (Grades 6, 7+THPT, 8, 9) -->
+        <div class="bg-surface-container-lowest border border-outline-variant/80 rounded-xl p-5 shadow-xs space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-outline-variant/70">
+            <div class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-primary-container" style="font-size:22px">link</span>
+              <div>
+                <h2 class="font-display font-bold text-[15.5px] text-on-surface m-0">Link Google Form Nộp Đáp Án BTVN (Cơ Sở Thanh Xuân — Đủ Khối 6, 7+THPT, 8, 9)</h2>
+                <div class="small-muted">Khi thêm lớp mới bất kỳ khối nào ở năm học sau, hệ thống tự động lấy đúng link Form của khối đó.</div>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" class="btn btn-secondary sm" onclick="inspectAllForms('setFormLinksStatus')">
+                <span class="material-symbols-outlined" style="font-size:17px">manage_search</span>
+                <span>Quét Lại Cấu Trúc 4 Form</span>
+              </button>
+              <button type="button" class="btn green sm" onclick="saveFormLinksConfig()">
+                <span class="material-symbols-outlined" style="font-size:17px">save</span>
+                <span>Lưu Cấu Hình Form</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="field-label" for="flTaName">Họ và tên trợ giảng (điền Form)</label>
+              <input type="text" id="flTaName" placeholder="Nguyễn Tuấn Minh" />
+            </div>
+            <div>
+              <label class="field-label" for="flTaEmail">Email trợ giảng (điền Form)</label>
+              <input type="text" id="flTaEmail" placeholder="your-email@gmail.com" />
+            </div>
+            <div>
+              <label class="field-label" for="flDefaultMode">Chế độ nộp mặc định</label>
+              <select id="flDefaultMode">
+                <option value="auto_submit">Tự động Gửi luôn ngay khi render xong</option>
+                <option value="review_before_submit">Mở Chrome điền sẵn — chờ bấm Gửi</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label class="field-label" for="flUrl6">Online + Thanh Xuân — Khối 6</label>
+              <input type="text" id="flUrl6" placeholder="https://..." />
+            </div>
+            <div>
+              <label class="field-label" for="flUrl7">Thanh Xuân — Khối 7 + THPT</label>
+              <input type="text" id="flUrl7" placeholder="https://..." />
+            </div>
+            <div>
+              <label class="field-label" for="flUrl8">Thanh Xuân — Khối 8</label>
+              <input type="text" id="flUrl8" placeholder="https://..." />
+            </div>
+            <div>
+              <label class="field-label" for="flUrl9">Thanh Xuân — Khối 9</label>
+              <input type="text" id="flUrl9" placeholder="https://..." />
+            </div>
+          </div>
+
+          <div id="setFormLinksStatus" class="status-box"></div>
+        </div>
+
+        <!-- Quick Comment Rule Tester -->
+        <div class="bg-surface-container-lowest border border-outline-variant/80 rounded-xl p-5 shadow-xs space-y-4">
+          <div class="flex items-center gap-2.5 pb-3 border-b border-outline-variant/70">
+            <span class="material-symbols-outlined text-secondary" style="font-size:22px">science</span>
+            <h2 class="font-display font-bold text-[15.5px] text-on-surface m-0">Test Nhanh Quy Tắc Nhận Xét (Kiểm Chứng 0% Mâu Thuẫn)</h2>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+            <div>
+              <label class="field-label" for="tsProfile">Bộ mẫu (dùng cho mọi khối 6–9)</label>
+              <select id="tsProfile">
+                <option value="grade9">Mẫu chuẩn chung (dùng 'vở ghi')</option>
+                <option value="grade7">Mẫu lớp cô dạy ('vở ghi của cô')</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="tsSubjectMode">Phân môn (Đại / Hình)</label>
+              <select id="tsSubjectMode">
+                <option value="auto" selected>Tự nhận diện từ tên bài</option>
+                <option value="algebra">Đại số / Số học (có nhắc tính toán)</option>
+                <option value="geometry">Hình học (nhắc lập luận)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="tsKiNang">Kĩ năng</label>
+              <select id="tsKiNang">
+                <option value="rất tốt">Rất tốt</option>
+                <option value="tốt" selected>Tốt</option>
+                <option value="khá tốt">Khá tốt</option>
+                <option value="khá">Khá</option>
+                <option value="trung bình">Trung bình</option>
+                <option value="yếu">Yếu</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="tsTrinhBay">Trình bày</label>
+              <select id="tsTrinhBay">
+                <option value="tốt" selected>Tốt</option>
+                <option value="khá tốt">Khá tốt</option>
+                <option value="khá">Khá</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="tsDone">Tổng số BTVN đã làm</label>
+              <input type="text" id="tsDone" value="8/10" placeholder="VD: 8/10 hoặc 11/16" />
+            </div>
+            <div>
+              <label class="field-label" for="tsRight">Tổng số BTVN làm đúng</label>
+              <input type="text" id="tsRight" value="6/8" placeholder="VD: 6/8 hoặc 9/11" />
+            </div>
+            <div>
+              <label class="field-label" for="tsMissingStr">Cột Tên bài thiếu</label>
+              <input type="text" id="tsMissingStr" value="9, 10" placeholder="VD: 0 hoặc 9, 10" />
+            </div>
+            <div>
+              <label class="field-label" for="tsWrongStr">Cột Tên bài sai</label>
+              <input type="text" id="tsWrongStr" value="2a, 3b" placeholder="VD: 0 hoặc 2a, 3b" />
+            </div>
+            <div class="sm:col-span-2 lg:col-span-4 flex gap-2 items-end">
+              <div class="flex-1 min-w-0">
+                <label class="field-label" for="tsTopic">Tên bài buổi trước</label>
+                <input type="text" id="tsTopic" value="Nội dung bài học buổi trước: Tứ giác nội tiếp 2" />
+              </div>
+              <button type="button" class="btn teal shrink-0" onclick="runSampleCommentTest()">
+                <span class="material-symbols-outlined">play_arrow</span>
+                <span>Chạy Thử</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="tsOutput" class="status-box ok" style="display:none"></div>
+        </div>
+
+        <!-- Template JSON Editor -->
+        <div class="bg-surface-container-lowest border border-outline-variant/80 rounded-xl p-5 shadow-xs space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-outline-variant/70">
+            <div class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-primary-container" style="font-size:22px">data_object</span>
+              <h2 class="font-display font-bold text-[15.5px] text-on-surface m-0">Chỉnh Sửa Bộ Mẫu Nhận Xét (<code>config/comment_templates.json</code>)</h2>
+            </div>
+            <button type="button" class="btn green sm" onclick="saveTemplatesJson()">
+              <span class="material-symbols-outlined" style="font-size:17px">save</span>
+              <span>Lưu Bộ Mẫu Nhận Xét</span>
+            </button>
+          </div>
+          <div class="small-muted">
+            Chỉnh sửa câu chữ theo ý muốn và bấm Lưu. Biến hỗ trợ: <code>{topic_phrase}</code> (tự động điền "kiến thức về {ten_bai}" hoặc "kiến thức bài cũ").
+          </div>
+          <textarea id="tplJsonEditor" class="code-area" style="min-height:320px"></textarea>
+          <div id="tplStatus" class="status-box"></div>
+        </div>
+
+        <!-- Collapsed Advanced Developer & Sharing Settings (Hidden by Default) -->
+        <details id="advSettingsDetails" class="bg-surface-container-lowest border border-outline-variant/80 rounded-xl p-5 shadow-xs">
+          <summary class="cursor-pointer font-display font-bold text-[14.5px] text-on-surface-variant hover:text-on-surface flex items-center justify-between select-none">
+            <span class="inline-flex items-center gap-2">
+              <span class="material-symbols-outlined" style="font-size:19px">admin_panel_settings</span>
+              <span>Cài Đặt Nâng Cao (Gemini API Key, OAuth App &amp; Hướng Dẫn Đóng Gói Chia Sẻ Cho Bạn Bè)</span>
+            </span>
+            <span class="text-[12px] font-medium text-primary-container">Mở rộng</span>
+          </summary>
+
+          <div class="mt-4 pt-4 border-t border-outline-variant/70 grid grid-cols-1 xl:grid-cols-2 gap-5">
+            <!-- Gemini API Key -->
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-display font-bold text-[14px] text-on-surface m-0">Cấu Hình GEMINI_API_KEY (Giải đề tự động ngay trên App)</h3>
+                <span id="geminiBadge" class="pill" style="width:auto">Gemini API: ...</span>
+              </div>
+              <div class="flex gap-2.5">
+                <input type="password" id="setApiKey" placeholder="AIzaSy... (bỏ trống nếu giải bằng Antigravity)" class="flex-1" />
+                <button type="button" class="btn" onclick="saveGeminiKey()">Lưu API Key</button>
+              </div>
+
+              <div class="bg-surface-container-low border border-outline-variant/70 rounded-xl p-3.5 text-[12.5px] leading-relaxed text-on-surface-variant">
+                <div class="font-semibold text-on-surface mb-1">Cách đóng gói tool chia sẻ cho bạn bè trợ giảng dùng cực gọn:</div>
+                1. Giữ nguyên file <code>config/client_secret.json</code> (OAuth App dùng chung) trong thư mục đóng gói, nhưng <b>XÓA</b> 2 file cá nhân: <code>config/google_token.json</code> và <code>.env</code> trước khi nén gửi.<br/>
+                2. Trên Google Cloud Console (<i>OAuth consent screen → Test users</i>), thêm Gmail của bạn bè (tối đa 100 người, miễn phí) hoặc bấm <b>Publish App</b>.<br/>
+                3. Khi bạn bè mở tool lên, họ chỉ cần bấm <b>"Đăng nhập với Google"</b> ở góc dưới trái là chạy luôn — không cần tự tạo Google Cloud hay cài đặt OAuth!
+              </div>
+            </div>
+
+            <!-- Developer OAuth Client Secret Replacement -->
+            <div class="space-y-3">
+              <h3 class="font-display font-bold text-[14px] text-on-surface m-0">Tệp Ứng Dụng Google OAuth (<code>config/client_secret.json</code>)</h3>
+              <div id="oauthStatusDetail" class="status-box info" style="display:block;margin-top:0">Đang kiểm tra...</div>
+              <div class="small-muted">
+                Redirect URI chuẩn: <code id="oauthRedirectUri" class="px-1.5 py-0.5 rounded bg-surface-container border border-outline-variant">http://127.0.0.1:8568/oauth2callback</code>
+              </div>
+              <div class="dropzone" id="dzSecret" onclick="document.getElementById('fileSecret').click()" style="padding:14px">
+                <div class="dz-title text-[13px]">Thay / Nạp file client_secret.json (chỉ dành cho người đóng gói tool)</div>
+                <div class="dz-file" id="lblSecret">Đã sẵn sàng (hoặc thả file mới để thay thế)</div>
+                <input type="file" id="fileSecret" accept=".json" style="display:none" />
+              </div>
+              <div id="setAuthStatus" class="status-box"></div>
+            </div>
+          </div>
+        </details>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast Notification (Stitch Workspace Pattern) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-inverse-surface text-inverse-on-surface shadow-lg text-[13.5px] font-medium max-w-md border border-slate-700">
+    <span id="toastIcon" class="material-symbols-outlined text-secondary-fixed" style="font-size:20px">check_circle</span>
+    <span id="toastMessage" class="truncate"></span>
+  </div>
+
+  <script>
+    const TAB_META = {
+      sheets: { title: 'Điền Nhận Xét Học Sinh Tự Động' },
+      solve: { title: 'Giải & Nhân Bản Đáp Án PDF' },
+      drive: { title: 'Tạo Folder Buổi Mới & Push Drive' },
+      settings: { title: 'Quản Lý Lớp Học & Mẫu Nhận Xét' }
+    };
+
+    let APP_STATE = {
+      activeTab: 'sheets',
+      authStatus: {},
+      classes: [],
+      templates: {},
+      sessionsCache: {},
+      currentPreview: null,
+      driveFiles: [],
+      nextFileUid: 1,
+      outputFiles: { tex: [], pdf: [] },
+      formLinks: {},
+      formDeadlines: [],
+      formSubmissions: []
+    };
+
+    function toggleAccountPopover(e) {
+      if (e) e.stopPropagation();
+      const pop = document.getElementById('accountPopover');
+      if (pop) pop.classList.toggle('hidden');
+    }
+
+    function closeAccountPopover() {
+      const pop = document.getElementById('accountPopover');
+      if (pop) pop.classList.add('hidden');
+    }
+
+    document.addEventListener('click', (e) => {
+      const widget = document.getElementById('accountWidget');
+      if (widget && !widget.contains(e.target)) closeAccountPopover();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeAccountPopover();
+    });
+
+    function openAddClassFromSidebar() {
+      openMainTab('settings');
+      toggleAddClassDrawer(true);
+      const inp = document.getElementById('newClsId');
+      if (inp) setTimeout(() => inp.focus(), 80);
+    }
+
+    function renderAvatar(el, name, picture) {
+      if (!el) return;
+      if (picture) {
+        el.innerHTML = `<img src="${escapeHtml(picture)}" alt="Avatar" referrerpolicy="no-referrer" />`;
+      } else {
+        const ch = (String(name || 'G').trim()[0] || 'g').toLowerCase();
+        el.textContent = ch;
+      }
+    }
+
+    function renderSidebarAccount(auth) {
+      APP_STATE.authStatus = auth || {};
+      const menuBtn = document.getElementById('accountMenuBtn');
+      const signInBtn = document.getElementById('accountSignInBtn');
+      const authBadge = document.getElementById('authBadge');
+
+      const signedIn = auth && (auth.mode === 'oauth' || auth.mode === 'cli_fallback');
+      if (signedIn) {
+        menuBtn.style.display = 'flex';
+        signInBtn.style.display = 'none';
+        const displayName = auth.name || (auth.email ? auth.email.split('@')[0] : 'Tài khoản Google');
+        const email = auth.email || (auth.mode === 'cli_fallback' ? 'Chế độ CLI dự phòng' : 'Đã kết nối Google');
+        document.getElementById('sbUserName').textContent = displayName;
+        document.getElementById('sbUserSub').textContent = auth.email || 'Đã kết nối Google';
+        document.getElementById('popUserName').textContent = displayName;
+        document.getElementById('popUserEmail').textContent = email;
+        renderAvatar(document.getElementById('sbAvatar'), displayName, auth.picture);
+        renderAvatar(document.getElementById('popAvatar'), displayName, auth.picture);
+        if (authBadge) {
+          authBadge.className = 'pill ok';
+          authBadge.textContent = auth.mode === 'oauth' ? 'Đã kết nối Google OAuth' : 'Đang dùng CLI dự phòng';
+        }
+      } else {
+        closeAccountPopover();
+        menuBtn.style.display = 'none';
+        signInBtn.style.display = 'flex';
+        if (authBadge) {
+          authBadge.className = 'pill warn';
+          authBadge.textContent = 'Google: Chưa đăng nhập';
+        }
+      }
+    }
+
+    function renderSidebarClassesSummary() {
+      const realClasses = APP_STATE.classes.filter(c => !String(c.id || '').startsWith('[TEST]') && c.group !== 'TEST');
+      const displayList = realClasses.length ? realClasses : APP_STATE.classes;
+      const cntEl = document.getElementById('sidebarClassesCount');
+      const codesEl = document.getElementById('sidebarClassesCodes');
+      if (cntEl) cntEl.textContent = `${displayList.length} LỚP ĐANG DẠY`;
+      if (codesEl) {
+        codesEl.textContent = displayList.length ? displayList.map(c => c.code || c.id).join(' • ') : 'Chưa có lớp nào';
+      }
+    }
+
+    function toggleMobileSidebar(forceState) {
+      const sb = document.getElementById('appSidebar');
+      const bd = document.getElementById('mobileBackdrop');
+      const isOpen = !sb.classList.contains('-translate-x-full');
+      const open = typeof forceState === 'boolean' ? forceState : !isOpen;
+      if (open) {
+        sb.classList.remove('-translate-x-full');
+        bd.classList.remove('hidden');
+      } else {
+        sb.classList.add('-translate-x-full');
+        bd.classList.add('hidden');
+      }
+    }
+
+    function showToast(message, kind = 'ok') {
+      const toast = document.getElementById('toast');
+      const msg = document.getElementById('toastMessage');
+      const ico = document.getElementById('toastIcon');
+      if (!toast || !msg) return;
+      msg.textContent = String(message || '').split('\n')[0];
+      if (kind === 'err') {
+        ico.textContent = 'error';
+        ico.className = 'material-symbols-outlined text-red-400';
+      } else if (kind === 'info') {
+        ico.textContent = 'info';
+        ico.className = 'material-symbols-outlined text-blue-300';
+      } else {
+        ico.textContent = 'check_circle';
+        ico.className = 'material-symbols-outlined text-secondary-fixed';
+      }
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 3200);
+    }
+
+    function openDatePicker(el) {
+      if (el && typeof el.showPicker === 'function') {
+        try { el.showPicker(); } catch (e) {}
+      }
+    }
+
+    function shiftIsoDateDays(isoDate, deltaDays) {
+      const m = String(isoDate || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return '';
+      const dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      dt.setDate(dt.getDate() + deltaDays);
+      const y = dt.getFullYear();
+      const mo = String(dt.getMonth() + 1).padStart(2, '0');
+      const d = String(dt.getDate()).padStart(2, '0');
+      return `${y}-${mo}-${d}`;
+    }
+
+    function setStatus(id, msg, kind = 'info') {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.className = 'status-box ' + kind;
+      el.textContent = msg;
+      el.style.display = 'block';
+      if (kind === 'ok' || kind === 'err') {
+        showToast(msg, kind);
+      }
+    }
+
+    function updateHeaderQuickLinks() {
+      const shLink = document.getElementById('shOpenLink');
+      const drLink = document.getElementById('drHeaderDriveLink');
+      const tab = APP_STATE.activeTab;
+      if (shLink) {
+        const clsSh = getClassById(document.getElementById('shClass')?.value);
+        if (tab === 'sheets' && clsSh && clsSh.sheet_id) {
+          shLink.href = `https://docs.google.com/spreadsheets/d/${clsSh.sheet_id}/edit`;
+          shLink.style.display = 'inline-flex';
+        } else {
+          shLink.style.display = 'none';
+        }
+      }
+      if (drLink) {
+        const clsDr = getClassById(document.getElementById('drClass')?.value);
+        if (tab === 'drive' && clsDr && clsDr.drive_folder_id) {
+          drLink.href = `https://drive.google.com/drive/folders/${clsDr.drive_folder_id}`;
+          drLink.style.display = 'inline-flex';
+        } else {
+          drLink.style.display = 'none';
+        }
+      }
+    }
+
+    function openMainTab(tabId, btn) {
+      const pdfFrame = document.getElementById('pdfFrame');
+      if (pdfFrame) {
+        if (tabId !== 'solve') {
+          if (pdfFrame.src && pdfFrame.src !== 'about:blank') {
+            pdfFrame.dataset.lastSrc = pdfFrame.src;
+            pdfFrame.src = 'about:blank';
+          }
+        } else if (pdfFrame.dataset.lastSrc && (!pdfFrame.src || pdfFrame.src === 'about:blank')) {
+          pdfFrame.src = pdfFrame.dataset.lastSrc;
+        }
+      }
+      APP_STATE.activeTab = tabId;
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('aside nav button.nav-item').forEach(b => {
+        b.classList.remove('active');
+        b.removeAttribute('aria-current');
+      });
+      const pane = document.getElementById('tab-' + tabId);
+      if (pane) pane.classList.add('active');
+      const targetBtn = btn || document.querySelector(`aside nav button.nav-item[data-tab="${tabId}"]`);
+      if (targetBtn) {
+        targetBtn.classList.add('active');
+        targetBtn.setAttribute('aria-current', 'page');
+      }
+      const meta = TAB_META[tabId] || TAB_META.sheets;
+      document.getElementById('pageTitle').textContent = meta.title;
+      updateHeaderQuickLinks();
+      toggleMobileSidebar(false);
+    }
+
+    function getClassById(cid) {
+      return APP_STATE.classes.find(c => c.id === cid) || APP_STATE.classes[0];
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    async function refreshBootstrap() {
+      const res = await fetch('/api/bootstrap');
+      const data = await res.json();
+      APP_STATE.classes = data.classes || [];
+      APP_STATE.templates = data.templates || {};
+      APP_STATE.outputFiles = data.output_files || { tex: [], pdf: [] };
+      APP_STATE.formLinks = data.form_links || {};
+      APP_STATE.formDeadlines = data.form_deadlines || [];
+      APP_STATE.formSubmissions = data.form_submissions || [];
+
+      // Sidebar Google Account & Dynamic Classes Summary
+      const auth = data.auth_status || {};
+      renderSidebarAccount(auth);
+      renderSidebarClassesSummary();
+      renderSidebarDeadlines();
+      renderFormConfigAndHistory(data);
+
+      const gBadge = document.getElementById('geminiBadge');
+      if (gBadge) {
+        if (data.antigravity_available) {
+          gBadge.className = 'pill ok';
+          gBadge.textContent = 'Engine: Antigravity (Không cần Key)';
+        } else if (data.has_gemini_key) {
+          gBadge.className = 'pill ok';
+          gBadge.textContent = 'Gemini API: Đã lưu';
+        } else {
+          gBadge.className = 'pill warn';
+          gBadge.textContent = 'Chưa mở Antigravity / chưa có Key';
+        }
+      }
+
+      // OAuth detail box (inside collapsed Advanced Settings)
+      document.getElementById('oauthRedirectUri').textContent = auth.redirect_uri || 'http://127.0.0.1:8568/oauth2callback';
+      const detail = document.getElementById('oauthStatusDetail');
+      detail.className = 'status-box ' + (auth.mode === 'none' ? 'info' : 'ok');
+      detail.textContent =
+        `Trạng thái kết nối: ${auth.mode === 'oauth' ? 'Đã đăng nhập (' + (auth.email || 'OK') + ')' : (auth.mode === 'cli_fallback' ? 'Đang dùng CLI dự phòng' : 'Chưa đăng nhập')}\n` +
+        `Tệp client_secret.json: ${auth.has_client_secret ? 'Đã sẵn sàng trong config/' : 'Chưa nạp'}`;
+
+      // Populate class dropdowns (Tab 1, Tab 2, Tab 3 — tách riêng từng lớp)
+      for (const selId of ['shClass', 'svClass', 'drClass', 'fmClass']) {
+        const sel = document.getElementById(selId);
+        if (!sel) continue;
+        const oldVal = sel.value;
+        sel.innerHTML = '';
+        for (const c of APP_STATE.classes) {
+          const opt = document.createElement('option');
+          opt.value = c.id;
+          const gradeTag = selId === 'svClass' ? ` — Khóa Lớp ${c.grade}` : '';
+          opt.textContent = `${c.id} — ${c.teacher} (${c.schedule}${gradeTag})`;
+          sel.appendChild(opt);
+        }
+        if (oldVal && APP_STATE.classes.some(c => c.id === oldVal)) sel.value = oldVal;
+      }
+
+      // Render per-class checkboxes in Tab 2 clone section
+      renderCloneClassList();
+
+      // Populate output .tex and .pdf selectors
+      const clTex = document.getElementById('clSourceTex');
+      const oldTex = clTex.value;
+      clTex.innerHTML = '<option value="">-- Chọn file .tex trong output/ --</option>';
+      for (const f of APP_STATE.outputFiles.tex) {
+        const opt = document.createElement('option');
+        opt.value = f.path;
+        opt.textContent = f.name;
+        clTex.appendChild(opt);
+      }
+      if (oldTex) clTex.value = oldTex;
+      else if (APP_STATE.outputFiles.tex.length) {
+        clTex.value = APP_STATE.outputFiles.tex[0].path;
+        loadSelectedTexToEditor();
+      }
+
+      const drPdf = document.getElementById('drSelectOutputPdf');
+      const oldPdf = drPdf.value;
+      drPdf.innerHTML = '<option value="">-- Chọn nhanh file PDF đã xuất trong output/ --</option>';
+      for (const f of APP_STATE.outputFiles.pdf) {
+        const opt = document.createElement('option');
+        opt.value = f.path;
+        opt.textContent = f.name;
+        drPdf.appendChild(opt);
+      }
+      if (oldPdf) drPdf.value = oldPdf;
+
+      const fmPdf = document.getElementById('fmPdfSelect');
+      if (fmPdf) {
+        const oldFmPdf = fmPdf.value;
+        fmPdf.innerHTML = '<option value="">-- Chọn file PDF đáp án trong output/ --</option>';
+        for (const f of APP_STATE.outputFiles.pdf) {
+          const opt = document.createElement('option');
+          opt.value = f.path;
+          opt.textContent = f.name;
+          fmPdf.appendChild(opt);
+        }
+        if (oldFmPdf && APP_STATE.outputFiles.pdf.some(f => f.path === oldFmPdf)) fmPdf.value = oldFmPdf;
+        else if (APP_STATE.outputFiles.pdf.length) fmPdf.value = APP_STATE.outputFiles.pdf[0].path;
+      }
+
+      // Render classes config editor in Tab 4
+      renderClassesConfigEditor();
+      document.getElementById('tplJsonEditor').value = JSON.stringify(APP_STATE.templates, null, 2);
+
+      onSheetClassChange();
+      onSolveClassChange();
+      onDriveClassChange();
+    }
+
+    // ===================== TAB 1: SHEETS =====================
+    function onSheetClassChange() {
+      const cls = getClassById(document.getElementById('shClass').value);
+      if (!cls) return;
+      document.getElementById('shSubjectWrap').style.display = 'block';
+      document.getElementById('shSubjectMode').value = 'auto';
+      document.getElementById('shPreviewWrap').style.display = 'none';
+      const cached = APP_STATE.sessionsCache[cls.id];
+      if (cached) renderSessionDropdown(cached);
+      updateHeaderQuickLinks();
+    }
+
+    function renderSessionDropdown(sessions) {
+      const sel = document.getElementById('shSession');
+      sel.innerHTML = '';
+      const rev = [...sessions].reverse();
+      let defaultIdx = 0;
+      for (let i = 0; i < rev.length; i++) {
+        const s = rev[i];
+        const opt = document.createElement('option');
+        opt.value = s.session_key;
+        const badge = s.empty_comment_attended > 0 ? ` [Còn ${s.empty_comment_attended} ô trống]` : (s.graded_count > 0 ? ` [${s.graded_count} bài đã chấm]` : ' [Trống]');
+        opt.textContent = `${s.month} | ${s.title}${badge}`;
+        sel.appendChild(opt);
+        if (defaultIdx === 0 && (s.empty_comment_attended > 0 || s.graded_count > 0)) {
+          defaultIdx = i;
+        }
+      }
+      if (rev.length) {
+        sel.selectedIndex = defaultIdx;
+        onSessionSelected();
+      }
+    }
+
+    async function loadSessions(forceRefresh = true) {
+      const cid = document.getElementById('shClass').value;
+      const btn = document.getElementById('btnLoadSessions');
+      btn.disabled = true;
+      setStatus('shStatus', `Đang đọc danh sách buổi học từ Google Sheet lớp ${cid}...`, 'info');
+      try {
+        const res = await fetch('/api/sheets/sessions', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ class_id: cid, force_refresh: forceRefresh })
+        });
+        const data = await res.json();
+        if (!data.success) {
+          setStatus('shStatus', 'Lỗi: ' + data.error, 'err');
+          return;
+        }
+        APP_STATE.sessionsCache[cid] = data.sessions || [];
+        renderSessionDropdown(data.sessions || []);
+        setStatus('shStatus', `Đã tải ${(data.sessions || []).length} buổi học từ lớp ${cid}. Bấm "Xem Trước Nhận Xét (Preview)" để kiểm tra từng học sinh.`, 'ok');
+      } catch (e) {
+        setStatus('shStatus', 'Lỗi kết nối: ' + e, 'err');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function onSessionSelected() {
+      const cid = document.getElementById('shClass').value;
+      const skey = document.getElementById('shSession').value;
+      const sessions = APP_STATE.sessionsCache[cid] || [];
+      const s = sessions.find(x => x.session_key === skey);
+      if (!s) return;
+      document.getElementById('shPrevRaw').value = s.prev_topic || '(không có)';
+      document.getElementById('shCoreTopic').value = s.core_topic || '';
+    }
+
+    async function previewSheetComments() {
+      const cid = document.getElementById('shClass').value;
+      const skey = document.getElementById('shSession').value;
+      if (!skey) return setStatus('shStatus', 'Vui lòng bấm "Tải Danh Sách Buổi Từ Sheet" trước.', 'err');
+      const sessions = APP_STATE.sessionsCache[cid] || [];
+      const s = sessions.find(x => x.session_key === skey);
+      if (!s) return;
+
+      const btn = document.getElementById('btnPreviewSheet');
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/sheets/preview', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            class_id: cid,
+            header_row: s.header_row,
+            tb_col: s.tb_col,
+            topic_override: document.getElementById('shCoreTopic').value,
+            subject_mode: document.getElementById('shSubjectMode').value
+          })
+        });
+        const data = await res.json();
+        if (!data.success) {
+          setStatus('shStatus', 'Lỗi: ' + data.error, 'err');
+          return;
+        }
+        APP_STATE.currentPreview = data.preview;
+        renderPreviewTable(data.preview);
+        setStatus('shStatus', `Đã tạo Preview cho ${data.preview.title} (Phân môn: ${data.preview.resolved_subject === 'algebra' ? 'Đại số/Số học' : 'Hình học'}). Kiểm tra rồi bấm "Xác Nhận Ghi Lên Google Sheets".`, 'ok');
+      } catch (e) {
+        setStatus('shStatus', 'Lỗi: ' + e, 'err');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function renderPreviewTable(pv) {
+      document.getElementById('shPreviewWrap').style.display = 'block';
+      const c = pv.counts;
+      document.getElementById('shStatsBar').innerHTML = `
+        <span class="stat-chip st-btvn">Điền BTVN + Trên lớp: <strong class="tabular-nums">${c.FILL_BTVN_AND_CLASS}</strong></span>
+        <span class="stat-chip st-class">Điền 1 dòng Trên lớp: <strong class="tabular-nums">${c.FILL_CLASS_ONLY}</strong></span>
+        <span class="stat-chip st-manual">Trình bày TB/Yếu (chờ bạn tự note): <strong class="tabular-nums">${c.MANUAL_PRESENTATION_NOTE}</strong></span>
+        <span class="stat-chip st-locked">Giữ nguyên đã có: <strong class="tabular-nums">${c.LOCKED_EXISTING}</strong></span>
+        <span class="stat-chip st-locked">Nghỉ học (bỏ qua): <strong class="tabular-nums">${c.SKIP_ABSENT}</strong></span>
+        ${c.warnings_count > 0 ? `<span class="stat-chip st-warn">Cảnh báo lệch cột: <strong class="tabular-nums">${c.warnings_count}</strong></span>` : ''}
+      `;
+
+      const tbody = document.getElementById('shPreviewBody');
+      tbody.innerHTML = '';
+      pv.rows.forEach((r, idx) => {
+        const tr = document.createElement('tr');
+        tr.className = 'row-' + r.status;
+        const canWrite = (r.status === 'FILL_BTVN_AND_CLASS' || r.status === 'FILL_CLASS_ONLY');
+        const warnHtml = (r.warnings || []).map(w => `<span class="warn-tag">⚠ ${escapeHtml(w)}</span>`).join('');
+        let badgeCls = 'st-locked', badgeTxt = r.status;
+        if (r.status === 'FILL_BTVN_AND_CLASS') { badgeCls = 'st-btvn'; badgeTxt = 'Auto BTVN + Lớp'; }
+        else if (r.status === 'FILL_CLASS_ONLY') { badgeCls = 'st-class'; badgeTxt = 'Auto 1 dòng Lớp'; }
+        else if (r.status === 'MANUAL_PRESENTATION_NOTE') { badgeCls = 'st-manual'; badgeTxt = 'Chờ bạn tự note'; }
+        else if (r.status === 'LOCKED_EXISTING') { badgeCls = 'st-locked'; badgeTxt = 'Đã có — Khóa'; }
+        else if (r.status === 'SKIP_ABSENT') { badgeCls = 'st-locked'; badgeTxt = 'Nghỉ — Bỏ qua'; }
+
+        const contentCell = canWrite
+          ? `<textarea class="comment-edit" data-idx="${idx}">${escapeHtml(r.generated_comment)}</textarea>${warnHtml}`
+          : (r.existing_comment
+              ? `<div style="white-space:pre-wrap;font-size:12.5px;line-height:1.45">${escapeHtml(r.existing_comment)}</div>`
+              : `<div class="small-muted">${escapeHtml(r.reason)}</div>${warnHtml}`);
+
+        tr.innerHTML = `
+          <td style="text-align:center;padding-top:12px">
+            ${canWrite ? `<input type="checkbox" class="pv-chk w-4 h-4 rounded border-outline-variant text-primary-container focus:ring-primary-fixed" data-idx="${idx}" ${r.selected ? 'checked' : ''} />` : '—'}
+          </td>
+          <td class="tabular-nums font-medium text-on-surface-variant">${escapeHtml(r.stt)}</td>
+          <td>
+            <div class="font-semibold text-on-surface">${escapeHtml(r.name)}</div>
+            <span class="cell-a1-chip">${escapeHtml(r.cell_a1)}</span>
+          </td>
+          <td>${escapeHtml(r.tham_gia || '—')}</td>
+          <td class="tabular-nums">Làm: <b>${escapeHtml(r.done || '—')}</b><br/>Đúng: ${escapeHtml(r.right || '—')}</td>
+          <td>Sai: <b class="${r.wrong_count > 0 ? 'text-error' : ''}">${escapeHtml(r.wrong || '0')}</b>${r.wrong_count > 0 ? ` <span class="small-muted">(${r.wrong_count} ý)</span>` : ''}<br/>Thiếu: <b class="${r.missing_count > 0 ? 'text-error' : ''}">${escapeHtml(r.missing || '0')}</b>${r.missing_count > 0 ? ` <span class="small-muted">(${r.missing_count}${r.total_items ? '/' + r.total_items : ''} ý)</span>` : ''}</td>
+          <td>TB: <b>${escapeHtml(r.trinh_bay || '—')}</b><br/>KN: <b>${escapeHtml(r.ki_nang || '—')}</b></td>
+          <td>
+            <span class="badge ${badgeCls}">${badgeTxt}</span>
+            <div class="small-muted" style="margin-top:4px">${escapeHtml(r.reason)}</div>
+          </td>
+          <td>${contentCell}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function toggleAllSelectable(val) {
+      document.querySelectorAll('.pv-chk').forEach(chk => { chk.checked = val; });
+    }
+
+    async function applySheetComments() {
+      if (!APP_STATE.currentPreview) return;
+      const pv = APP_STATE.currentPreview;
+      const updates = [];
+      document.querySelectorAll('.pv-chk').forEach(chk => {
+        if (!chk.checked) return;
+        const idx = parseInt(chk.dataset.idx, 10);
+        const row = pv.rows[idx];
+        const ta = document.querySelector(`.comment-edit[data-idx="${idx}"]`);
+        const text = ta ? ta.value.trim() : row.generated_comment.trim();
+        if (text) {
+          updates.push({ range: row.cell_a1, value: text });
+        }
+      });
+      if (!updates.length) return setStatus('shStatus', 'Không có ô nào được chọn để ghi.', 'err');
+      if (!confirm(`Xác nhận ghi ${updates.length} ô nhận xét vào Google Sheet lớp ${pv.class_id}?\n(Hệ thống sẽ kiểm tra lại lần cuối để tuyệt đối không ghi đè ô đã có chữ.)`)) {
+        return;
+      }
+
+      const btn = document.getElementById('btnApplySheet');
+      btn.disabled = true;
+      setStatus('shStatus', `Đang ghi ${updates.length} ô lên Google Sheets...`, 'info');
+      try {
+        const res = await fetch('/api/sheets/apply', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ class_id: pv.class_id, updates })
+        });
+        const data = await res.json();
+        if (!data.success) {
+          setStatus('shStatus', 'Lỗi ghi Sheet: ' + data.error, 'err');
+          return;
+        }
+        const skipped = (data.result.skipped_non_empty || []).length;
+        setStatus('shStatus', `Ghi thành công ${data.result.written} ô lên Google Sheets!${skipped ? ` (Đã tự động bảo vệ bỏ qua ${skipped} ô mới có chữ trên Sheet)` : ''}`, 'ok');
+        await loadSessions(true);
+        await previewSheetComments();
+      } catch (e) {
+        setStatus('shStatus', 'Lỗi: ' + e, 'err');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // ===================== TAB 2: SOLVE & CLONE PDF =====================
+    function renderCloneClassList() {
+      const wrap = document.getElementById('clClassList');
+      if (!wrap) return;
+      const prevState = {};
+      wrap.querySelectorAll('.cl-class-row').forEach(row => {
+        const cid = row.dataset.cid;
+        prevState[cid] = {
+          checked: row.querySelector('.cl-chk')?.checked,
+          date: row.querySelector('.cl-class-date')?.value || '',
+          reviewDate: row.querySelector('.cl-review-date')?.value || '',
+          btvn: row.querySelector('.cl-class-btvn')?.value || ''
+        };
+      });
+      const selectedTop = document.getElementById('svClass')?.value || '';
+      wrap.innerHTML = '';
+      for (const c of APP_STATE.classes) {
+        const st = prevState[c.id];
+        const isChecked = st ? st.checked : (c.id === selectedTop);
+        const dateVal = st ? st.date : '';
+        const reviewVal = st ? st.reviewDate : (dateVal ? shiftIsoDateDays(dateVal, 7) : '');
+        const btvnVal = st ? st.btvn : '';
+        const div = document.createElement('div');
+        div.className = 'cl-class-row flex flex-wrap items-center gap-2 p-2 rounded-lg bg-surface-container-low/60 border border-outline-variant/60';
+        div.dataset.cid = c.id;
+        div.innerHTML = `
+          <label class="inline-flex items-center gap-1.5 min-w-[105px]"><input type="checkbox" class="cl-chk w-4 h-4 rounded border-outline-variant text-primary-container" ${isChecked ? 'checked' : ''} /> <span><b>${escapeHtml(c.code)}</b> <span class="small-muted">(L${escapeHtml(c.grade)})</span></span></label>
+          <input type="date" class="cl-class-date" style="flex:1;min-width:125px" value="${escapeHtml(dateVal)}" onclick="openDatePicker(this)" onchange="onCloneRowDateChange(this)" title="Ngày ra đề của ${escapeHtml(c.code)}" />
+          <input type="date" class="cl-review-date" style="flex:1;min-width:125px" value="${escapeHtml(reviewVal)}" onclick="openDatePicker(this)" title="Ngày chữa bài của ${escapeHtml(c.code)}" />
+          <input type="text" class="cl-class-btvn w-full" value="${escapeHtml(btvnVal)}" placeholder="DS BTVN riêng (bỏ trống = giữ nguyên .tex)" />
+        `;
+        wrap.appendChild(div);
+      }
+    }
+
+    function onCloneRowDateChange(inp) {
+      const row = inp.closest('.cl-class-row');
+      if (!row || !inp.value) return;
+      const rev = row.querySelector('.cl-review-date');
+      if (rev) rev.value = shiftIsoDateDays(inp.value, 7);
+    }
+
+    function onSolveClassChange() {
+      const cid = document.getElementById('svClass').value;
+      const rows = document.querySelectorAll('#clClassList .cl-class-row');
+      rows.forEach(row => {
+        const chk = row.querySelector('.cl-chk');
+        if (chk) chk.checked = (row.dataset.cid === cid);
+      });
+      const fmCls = document.getElementById('fmClass');
+      if (fmCls && cid) fmCls.value = cid;
+    }
+
+    function onSolveDateChange() {
+      const cid = document.getElementById('svClass').value;
+      const d = document.getElementById('svAssignedDate').value;
+      if (d) {
+        const revEl = document.getElementById('svReviewDate');
+        if (revEl) revEl.value = shiftIsoDateDays(d, 7);
+        const fmA = document.getElementById('fmAssignedDate');
+        const fmR = document.getElementById('fmReviewDate');
+        if (fmA && !fmA.value) fmA.value = d;
+        if (fmR && !fmR.value) fmR.value = shiftIsoDateDays(d, 7);
+      }
+      const row = document.querySelector(`#clClassList .cl-class-row[data-cid="${CSS.escape(cid)}"]`);
+      if (row && d) {
+        const inp = row.querySelector('.cl-class-date');
+        const rInp = row.querySelector('.cl-review-date');
+        if (inp && !inp.value) inp.value = d;
+        if (rInp && !rInp.value) rInp.value = shiftIsoDateDays(d, 7);
+      }
+    }
+
+    function onFmAssignedDateChange() {
+      const d = document.getElementById('fmAssignedDate').value;
+      if (d) document.getElementById('fmReviewDate').value = shiftIsoDateDays(d, 7);
+    }
+
+    function switchSolveView(mode) {
+      const isPdf = mode === 'pdf';
+      document.getElementById('pdfFrame').style.display = isPdf ? 'block' : 'none';
+      document.getElementById('texWrap').style.display = isPdf ? 'none' : 'block';
+      document.getElementById('btnRecompile').style.display = isPdf ? 'none' : 'inline-flex';
+      document.getElementById('btnSubPdf').className = isPdf ? 'btn sm' : 'btn btn-secondary sm';
+      document.getElementById('btnSubTex').className = isPdf ? 'btn btn-secondary sm' : 'btn sm';
+    }
+
+    async function loadSelectedTexToEditor() {
+      const p = document.getElementById('clSourceTex').value;
+      if (!p) return;
+      const res = await fetch('/api/tex?path=' + encodeURIComponent(p));
+      const data = await res.json();
+      if (data.success) {
+        document.getElementById('curTexPath').value = p;
+        document.getElementById('texEditor').value = data.content || '';
+        const ph = data.parsed_header || {};
+        if (ph.topic_title) {
+          const clT = document.getElementById('clTopicTitle');
+          if (clT) clT.value = ph.topic_title;
+          const fmT = document.getElementById('fmTopic');
+          if (fmT && !fmT.value) fmT.value = ph.topic_title;
+        }
+        if (ph.assigned_date_iso) {
+          const fmA = document.getElementById('fmAssignedDate');
+          const fmR = document.getElementById('fmReviewDate');
+          if (fmA && !fmA.value) fmA.value = ph.assigned_date_iso;
+          if (fmR && !fmR.value) fmR.value = shiftIsoDateDays(ph.assigned_date_iso, 7);
+        }
+        if (data.pdf_path) {
+          const pdfUrl = '/api/pdf?path=' + encodeURIComponent(data.pdf_path) + '&t=' + Date.now();
+          const pf = document.getElementById('pdfFrame');
+          pf.dataset.lastSrc = pdfUrl;
+          if (APP_STATE.activeTab === 'solve') pf.src = pdfUrl;
+        }
+      }
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve({ name: file.name, b64: reader.result.split(',')[1] });
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function runSolve() {
+      const btn = document.getElementById('btnRunSolve');
+      btn.disabled = true;
+      const cls = getClassById(document.getElementById('svClass').value);
+      setStatus('svStatus', `Đang gửi đề qua Antigravity cho lớp ${cls.id} (khóa Lớp ${cls.grade}) — tự tính tọa độ hình học, biên dịch pdfLaTeX & soi ảnh PNG (khoảng 1–3 phút)...`, 'info');
+      try {
+        const fInput = document.getElementById('svFiles');
+        const encoded = [];
+        for (const f of fInput.files) encoded.push(await fileToBase64(f));
+        const res = await fetch('/api/solve', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            class_id: cls.id,
+            grade: cls.grade,
+            assigned_date: document.getElementById('svAssignedDate').value,
+            topic_title: document.getElementById('svTopicTitle').value.trim(),
+            btvn_list: document.getElementById('svBtvnList').value.trim(),
+            model: document.getElementById('svModel').value,
+            out_name: document.getElementById('svOutName').value.trim(),
+            problem_text: document.getElementById('svProblemText').value,
+            vision_check: document.getElementById('svVisionCheck').checked,
+            files: encoded
+          })
+        });
+        const data = await res.json();
+        if (!data.success) {
+          setStatus('svStatus', 'Lỗi: ' + (data.error || JSON.stringify(data)), 'err');
+        } else {
+          let msg = `Xuất PDF thành công cho ${cls.id} (${data.page_count} trang)!\nFile: ${data.pdf_path}`;
+          setStatus('svStatus', msg, 'ok');
+          document.getElementById('curTexPath').value = data.tex_path;
+          document.getElementById('texEditor').value = data.tex_content || '';
+          document.getElementById('pdfFrame').src = '/api/pdf?path=' + encodeURIComponent(data.pdf_path) + '&t=' + Date.now();
+          switchSolveView('pdf');
+          await refreshBootstrap();
+          document.getElementById('clSourceTex').value = data.tex_path;
+
+          // Tự động nộp Google Form ngay khi xuất PDF xong nếu đang bật checkbox
+          const autoSubmit = document.getElementById('svAutoSubmitForm')?.checked;
+          if (autoSubmit && data.pdf_path) {
+            const assignedD = document.getElementById('svAssignedDate').value;
+            const reviewD = document.getElementById('svReviewDate').value || (assignedD ? shiftIsoDateDays(assignedD, 7) : '');
+            const topicVal = document.getElementById('svTopicTitle').value.trim() || document.getElementById('clTopicTitle')?.value.trim() || '';
+            if (!assignedD || !topicVal) {
+              setStatus('svStatus', msg + '\n⚠ Chưa tự nộp Form vì thiếu Ngày ra đề hoặc Nội dung bài học. Điền ở khung Nộp Form bên dưới để gửi.', 'info');
+            } else {
+              setStatus('svStatus', msg + `\n⏳ Đang tự động nộp Google Form Khối ${cls.grade} cho lớp ${cls.code}...`, 'info');
+              const fRes = await submitGoogleFormApi({
+                class_id: cls.id,
+                pdf_path: data.pdf_path,
+                topic_title: topicVal,
+                assigned_date: assignedD,
+                review_date: reviewD,
+                mode: 'auto_submit'
+              });
+              if (fRes.success) {
+                setStatus('svStatus', msg + `\n✓ Đã TỰ ĐỘNG NỘP Google Form Khối ${cls.grade} cho lớp ${cls.code} (${fRes.verified_count} trường xác thực 100%)!`, 'ok');
+                showToast(`Đã tự động nộp Form đáp án lớp ${cls.code}!`, 'ok');
+              } else {
+                setStatus('svStatus', msg + `\n✗ Lỗi tự động nộp Form lớp ${cls.code}: ${fRes.error || fRes.status}`, 'err');
+              }
+            }
+          }
+        }
+      } catch (e) {
+        setStatus('svStatus', 'Lỗi kết nối: ' + e, 'err');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function recompileTex() {
+      const texPath = document.getElementById('curTexPath').value;
+      const texContent = document.getElementById('texEditor').value;
+      if (!texPath) return setStatus('svStatus', 'Chưa mở file .tex nào.', 'err');
+      setStatus('svStatus', 'Đang biên dịch lại pdfLaTeX...', 'info');
+      const res = await fetch('/api/recompile', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ tex_path: texPath, tex_content: texContent })
+      });
+      const data = await res.json();
+      if (!data.success) {
+        setStatus('svStatus', 'Lỗi LaTeX:\n' + (data.errors ? data.errors.join('\n') : data.error), 'err');
+      } else {
+        setStatus('svStatus', 'Biên dịch lại thành công!', 'ok');
+        document.getElementById('pdfFrame').src = '/api/pdf?path=' + encodeURIComponent(data.pdf_path) + '&t=' + Date.now();
+        switchSolveView('pdf');
+      }
+    }
+
+    async function runCloneSelectedClasses() {
+      const srcTex = document.getElementById('clSourceTex').value || document.getElementById('curTexPath').value;
+      if (!srcTex) return setStatus('svStatus', 'Vui lòng chọn 1 file .tex nguồn trong output/.', 'err');
+      const fallbackDate = document.getElementById('svAssignedDate').value;
+      const targets = [];
+      const missingDates = [];
+
+      document.querySelectorAll('#clClassList .cl-class-row').forEach(row => {
+        const chk = row.querySelector('.cl-chk');
+        if (!chk || !chk.checked) return;
+        const cid = row.dataset.cid;
+        const cls = getClassById(cid);
+        const dt = row.querySelector('.cl-class-date').value || fallbackDate;
+        const rdt = row.querySelector('.cl-review-date')?.value || (dt ? shiftIsoDateDays(dt, 7) : '');
+        const btvn = row.querySelector('.cl-class-btvn').value.trim();
+        if (!dt) {
+          missingDates.push(cls.code);
+        } else {
+          targets.push({
+            class_id: cls.id,
+            class_code: cls.code,
+            grade: cls.grade,
+            prefix: cls.prefix,
+            header_subject: cls.header_subject,
+            assigned_date: dt,
+            review_date: rdt,
+            btvn_list: btvn || null
+          });
+        }
+      });
+
+      if (missingDates.length) {
+        return setStatus('svStatus', `Vui lòng chọn ngày giao BTVN trên lịch cho lớp: ${missingDates.join(', ')}.`, 'err');
+      }
+      if (!targets.length) {
+        return setStatus('svStatus', 'Vui lòng tích chọn ít nhất 1 lớp muốn xuất PDF.', 'err');
+      }
+
+      setStatus('svStatus', `Đang biên dịch ${targets.length} file PDF chuẩn tên nội quy CLB...`, 'info');
+      const res = await fetch('/api/clone_answers', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ source_tex_path: srcTex, targets })
+      });
+      const data = await res.json();
+      if (!data.success) {
+        setStatus('svStatus', 'Lỗi: ' + data.error, 'err');
+        return;
+      }
+      const lines = (data.results || []).map(r =>
+        r.success ? `✓ ${r.official_pdf_name} (${r.page_count} trang)` : `✗ ${r.class_id}: ${r.error}`
+      );
+      const firstOk = (data.results || []).find(r => r.success && r.pdf_path);
+      if (firstOk) {
+        document.getElementById('pdfFrame').src = '/api/pdf?path=' + encodeURIComponent(firstOk.pdf_path) + '&t=' + Date.now();
+      }
+
+      const autoSubmit = document.getElementById('clAutoSubmitForm')?.checked;
+      const topicVal = document.getElementById('clTopicTitle')?.value.trim() || document.getElementById('svTopicTitle')?.value.trim() || '';
+      if (autoSubmit && (data.results || []).some(r => r.success && r.pdf_path)) {
+        if (!topicVal) {
+          lines.push('⚠ Chưa tự nộp Form vì ô "Nội dung bài học" đang trống.');
+          setStatus('svStatus', 'Kết quả xuất PDF:\n' + lines.join('\n'), 'info');
+        } else {
+          const okItems = (data.results || []).filter(r => r.success && r.pdf_path);
+          let allSubOk = true;
+          for (let i = 0; i < okItems.length; i++) {
+            const item = okItems[i];
+            const tMeta = targets.find(t => t.class_id === item.class_id) || {};
+            setStatus('svStatus', `Kết quả xuất PDF:\n${lines.join('\n')}\n⏳ Đang tự động nộp Google Form cho ${tMeta.class_code || item.class_id} (${i + 1}/${okItems.length})...`, 'info');
+            const fRes = await submitGoogleFormApi({
+              class_id: item.class_id,
+              pdf_path: item.pdf_path,
+              topic_title: topicVal,
+              assigned_date: tMeta.assigned_date || fallbackDate,
+              review_date: tMeta.review_date || shiftIsoDateDays(tMeta.assigned_date || fallbackDate, 7),
+              mode: 'auto_submit'
+            });
+            if (fRes.success) {
+              lines.push(`✓ [Form] Đã tự động nộp lớp ${fRes.class_code} (${fRes.verified_count} trường xác thực 100%)`);
+            } else {
+              allSubOk = false;
+              lines.push(`✗ [Form] Lớp ${tMeta.class_code || item.class_id}: ${fRes.error || fRes.status}`);
+            }
+          }
+          setStatus('svStatus', 'Kết quả xuất PDF & Nộp Form:\n' + lines.join('\n'), (data.results.every(r => r.success) && allSubOk) ? 'ok' : 'err');
+          if (allSubOk) showToast(`Đã tự động nộp Form cho ${okItems.length} lớp!`, 'ok');
+        }
+      } else {
+        setStatus('svStatus', 'Kết quả xuất PDF:\n' + lines.join('\n'), data.results.every(r => r.success) ? 'ok' : 'err');
+      }
+      await refreshBootstrap();
+    }
+
+    // ===================== GOOGLE FORM AUTOMATION HELPERS =====================
+    function renderSidebarDeadlines() {
+      const wrap = document.getElementById('sidebarDeadlinesWrap');
+      if (!wrap) return;
+      const dls = APP_STATE.formDeadlines || [];
+      if (!dls.length) {
+        wrap.innerHTML = '';
+        return;
+      }
+      const urgent = dls.filter(d => d.deadline_status === 'urgent');
+      const soon = dls.filter(d => d.deadline_status === 'due_soon');
+      const done = dls.filter(d => d.deadline_status === 'submitted');
+      if (!urgent.length && !soon.length && done.length === dls.length) {
+        wrap.innerHTML = `<div class="text-secondary font-semibold">✓ Đã nộp Form ĐA ${done.length}/${dls.length} lớp tuần này</div>`;
+        return;
+      }
+      const rows = [...urgent, ...soon].slice(0, 3).map(d => {
+        const clsColor = d.deadline_status === 'urgent' ? 'text-error font-semibold' : 'text-amber-700 font-medium';
+        const icon = d.deadline_status === 'urgent' ? '⚠' : '⏰';
+        return `<div class="${clsColor} truncate cursor-pointer hover:underline" onclick="openMainTab('solve')" title="${escapeHtml(d.label)}">${icon} ${escapeHtml(d.class_code)}: hạn ${escapeHtml((d.deadline_date || '').slice(5).split('-').reverse().join('/'))}</div>`;
+      });
+      if (!rows.length) {
+        rows.push(`<div class="text-on-surface-variant">Form ĐA tuần này: ${done.length}/${dls.length} lớp đã nộp</div>`);
+      }
+      wrap.innerHTML = rows.join('');
+    }
+
+    function renderFormConfigAndHistory(bootData) {
+      const fl = APP_STATE.formLinks || {};
+      const grades = fl.grades || {};
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+      setVal('flTaName', fl.ta_name || '');
+      setVal('flTaEmail', fl.ta_email || '');
+      setVal('flDefaultMode', fl.default_mode || 'auto_submit');
+      setVal('flUrl6', grades['6']?.url || '');
+      setVal('flUrl7', grades['7']?.url || '');
+      setVal('flUrl8', grades['8']?.url || '');
+      setVal('flUrl9', grades['9']?.url || '');
+
+      const hint = document.getElementById('svFormEmailHint');
+      if (hint) hint.textContent = fl.ta_email ? `(${fl.ta_email})` : '';
+
+      const pill = document.getElementById('fmSessionPill');
+      if (pill && bootData) {
+        if (bootData.form_profile_ready && bootData.form_schemas_ready) {
+          pill.className = 'pill ok';
+          pill.textContent = `Chrome Form: ${fl.ta_email || 'Sẵn sàng'}`;
+        } else {
+          pill.className = 'pill warn';
+          pill.textContent = 'Chrome Form: Cần kiểm tra / đăng nhập';
+        }
+      }
+
+      const histEl = document.getElementById('fmHistoryList');
+      if (histEl) {
+        const subs = APP_STATE.formSubmissions || [];
+        if (!subs.length) {
+          histEl.innerHTML = '<div class="small-muted">Chưa có lượt nộp Form nào được ghi nhận.</div>';
+        } else {
+          histEl.innerHTML = subs.slice(0, 6).map(s => `
+            <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-surface-container-low border border-outline-variant/60">
+              <div class="truncate"><b>${escapeHtml(s.class_code || s.class_id)}</b> • ${escapeHtml(s.topic_title || '')}</div>
+              <span class="shrink-0 text-[11px] font-semibold text-secondary">${escapeHtml((s.review_date || '').slice(5).split('-').reverse().join('/'))} ✓</span>
+            </div>
+          `).join('');
+        }
+      }
+    }
+
+    async function submitGoogleFormApi(payload) {
+      const res = await fetch('/api/form/submit', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (data.deadlines) {
+        APP_STATE.formDeadlines = data.deadlines;
+        renderSidebarDeadlines();
+      }
+      if (data.submissions) {
+        APP_STATE.formSubmissions = data.submissions;
+        renderFormConfigAndHistory();
+      }
+      return data;
+    }
+
+    async function checkFormSessionStatus() {
+      setStatus('fmStatus', 'Đang kiểm tra phiên đăng nhập Chrome Google Form...', 'info');
+      const res = await fetch('/api/form/status', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}' });
+      const data = await res.json();
+      const pill = document.getElementById('fmSessionPill');
+      if (data.status === 'logged_in') {
+        if (pill) { pill.className = 'pill ok'; pill.textContent = `Đã đăng nhập: ${data.account_email || 'OK'}`; }
+        setStatus('fmStatus', `Phiên Google Form hợp lệ (${data.account_email || 'OK'}). Sẵn sàng tự động nộp!`, 'ok');
+      } else {
+        if (pill) { pill.className = 'pill warn'; pill.textContent = 'Cần đăng nhập Google Form'; }
+        setStatus('fmStatus', 'Chưa đăng nhập Google Form. Bấm "Đăng nhập Google Form" để mở Chrome đăng nhập 1 lần.', 'err');
+      }
+    }
+
+    async function openFormLoginWindow() {
+      setStatus('fmStatus', 'Đang mở cửa sổ Chrome tới Google Form — hãy đăng nhập Gmail trong cửa sổ mới mở (không cần tự tắt)...', 'info');
+      const res = await fetch('/api/form/login', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}' });
+      const data = await res.json();
+      if (data.status === 'logged_in') {
+        setStatus('fmStatus', `Đăng nhập thành công (${data.account_email || 'OK'})! Phiên đã được lưu.`, 'ok');
+        await refreshBootstrap();
+      } else {
+        setStatus('fmStatus', `Chưa hoàn tất đăng nhập (${data.status || data.error || 'timeout'}).`, 'err');
+      }
+    }
+
+    async function inspectAllForms(statusTargetId = 'fmStatus') {
+      setStatus(statusTargetId, 'Đang quét cấu trúc câu hỏi thực tế của cả 4 Form Thanh Xuân (K6, K7+THPT, K8, K9)...', 'info');
+      const res = await fetch('/api/form/inspect', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}' });
+      const data = await res.json();
+      if (data.success) {
+        const summary = Object.entries(data.grades || {}).map(([g, info]) => `Khối ${g}: ${(info.fields || []).filter(f => f.required).length} trường bắt buộc`).join(' • ');
+        setStatus(statusTargetId, `Quét thành công cả 4 Form Thanh Xuân!\n${summary}`, 'ok');
+        await refreshBootstrap();
+      } else {
+        setStatus(statusTargetId, 'Chưa quét được (có thể cần đăng nhập lại Google Form): ' + (data.error || JSON.stringify(data.grades || {})), 'err');
+      }
+    }
+
+    async function runManualFormSubmit() {
+      const btn = document.getElementById('btnManualFormSubmit');
+      const cid = document.getElementById('fmClass').value;
+      const pdfPath = document.getElementById('fmPdfSelect').value;
+      const topic = document.getElementById('fmTopic').value.trim();
+      const assignedD = document.getElementById('fmAssignedDate').value;
+      const reviewD = document.getElementById('fmReviewDate').value || (assignedD ? shiftIsoDateDays(assignedD, 7) : '');
+      const mode = document.getElementById('fmMode').value;
+
+      if (!pdfPath) return setStatus('fmStatus', 'Vui lòng chọn file PDF đáp án trong output/.', 'err');
+      if (!topic) return setStatus('fmStatus', 'Vui lòng nhập Nội dung bài học.', 'err');
+      if (!assignedD) return setStatus('fmStatus', 'Vui lòng chọn Ngày ra đề.', 'err');
+
+      btn.disabled = true;
+      setStatus('fmStatus', mode === 'auto_submit' ? 'Đang tự động điền, upload PDF & kiểm tra 100% DOM trước khi gửi...' : 'Đang mở Chrome điền sẵn Form chờ bạn duyệt...', 'info');
+      try {
+        const data = await submitGoogleFormApi({
+          class_id: cid,
+          pdf_path: pdfPath,
+          topic_title: topic,
+          assigned_date: assignedD,
+          review_date: reviewD,
+          mode
+        });
+        if (data.success) {
+          setStatus('fmStatus', `✓ Hoàn tất (${data.status}) cho lớp ${data.class_code} — ${data.verified_count} trường xác thực 100%!\nFile: ${data.pdf_name}`, 'ok');
+          showToast(`Đã nộp Google Form lớp ${data.class_code}!`, 'ok');
+        } else {
+          setStatus('fmStatus', 'Lỗi nộp Form: ' + (data.error || data.status), 'err');
+        }
+      } catch (e) {
+        setStatus('fmStatus', 'Lỗi kết nối: ' + e, 'err');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function submitFormFromDriveTab() {
+      const cid = document.getElementById('drClass').value;
+      const curDate = document.getElementById('drCurDate').value.trim();
+      const prevDate = document.getElementById('drPrevDate').value.trim();
+      const topic = document.getElementById('drTopicName').value.trim();
+      const isAnswerName = n => {
+        const low = String(n || '').normalize('NFC').toLowerCase();
+        return low.includes('đáp án') || low.includes('dap an') || low.includes('đáp_án') || low.includes('dap_an');
+      };
+      const ansFile = APP_STATE.driveFiles.find(f => isAnswerName(f.origName)) || APP_STATE.driveFiles.find(f => f.path && f.path.toLowerCase().endsWith('.pdf'));
+      const pdfPath = ansFile ? ansFile.path : document.getElementById('drSelectOutputPdf').value;
+
+      if (!pdfPath) return setStatus('drStatus', 'Chưa có file PDF đáp án để nộp Form (hãy chọn ở danh sách output/ hoặc kéo vào ô file).', 'err');
+      if (!prevDate || !curDate) return setStatus('drStatus', 'Vui lòng chọn đủ Ngày buổi học mới (Ngày chữa) và Ngày buổi trước (Ngày ra đề).', 'err');
+      if (!topic) return setStatus('drStatus', 'Vui lòng nhập Tên bài học buổi mới để điền vào Google Form.', 'err');
+
+      const btn = document.getElementById('btnSubmitFormFromDrive');
+      btn.disabled = true;
+      setStatus('drStatus', `Đang tự động nộp Google Form đáp án cho lớp ${cid}...`, 'info');
+      try {
+        const data = await submitGoogleFormApi({
+          class_id: cid,
+          pdf_path: pdfPath,
+          topic_title: topic,
+          assigned_date: prevDate,
+          review_date: curDate,
+          mode: APP_STATE.formLinks?.default_mode || 'auto_submit'
+        });
+        if (data.success) {
+          setStatus('drStatus', `✓ Đã tự động nộp Google Form lớp ${data.class_code} (${data.verified_count} trường xác thực 100%)!`, 'ok');
+          showToast(`Đã nộp Google Form lớp ${data.class_code}!`, 'ok');
+        } else {
+          setStatus('drStatus', 'Lỗi nộp Form: ' + (data.error || data.status), 'err');
+        }
+      } catch (e) {
+        setStatus('drStatus', 'Lỗi kết nối: ' + e, 'err');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function saveFormLinksConfig() {
+      const u7 = document.getElementById('flUrl7').value.trim();
+      const payload = {
+        ta_name: document.getElementById('flTaName').value.trim(),
+        ta_email: document.getElementById('flTaEmail').value.trim(),
+        default_mode: document.getElementById('flDefaultMode').value,
+        grades: {
+          '6': { label: 'Online + Thanh Xuân — Khối 6', url: document.getElementById('flUrl6').value.trim() },
+          '7': { label: 'Thanh Xuân — Khối 7 + THPT', url: u7 },
+          '8': { label: 'Thanh Xuân — Khối 8', url: document.getElementById('flUrl8').value.trim() },
+          '9': { label: 'Thanh Xuân — Khối 9', url: document.getElementById('flUrl9').value.trim() },
+          'THPT': { label: 'Thanh Xuân — Khối 7 + THPT', url: u7 }
+        }
+      };
+      const res = await fetch('/api/form/links/save', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      setStatus('setFormLinksStatus', data.success ? 'Đã lưu cấu hình Link Form Thanh Xuân (K6, K7+THPT, K8, K9)!' : ('Lỗi: ' + data.error), data.success ? 'ok' : 'err');
+      await refreshBootstrap();
+    }
+
+    // ===================== TAB 3: DRIVE PUBLISH (SINGLE MULTI-FILE DROPZONE) =====================
+    function onDriveClassChange() {
+      const cls = getClassById(document.getElementById('drClass').value);
+      if (!cls) return;
+      const fl = document.getElementById('drFormBtvnLink');
+      fl.href = cls.form_btvn_url || '#';
+      fl.style.display = cls.form_btvn_url ? 'inline-flex' : 'none';
+      updateDriveNamePreview();
+      updateHeaderQuickLinks();
+    }
+
+    function onDriveCurDateChange() {
+      const curVal = document.getElementById('drCurDate').value;
+      const prevEl = document.getElementById('drPrevDate');
+      if (curVal && !prevEl.value) {
+        prevEl.value = shiftIsoDateDays(curVal, -7);
+      }
+      updateDriveNamePreview();
+    }
+
+    function fmtDateParts(s) {
+      const raw = String(s || '').trim();
+      const mIso = raw.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+      if (mIso) {
+        const yyyy = mIso[1], mm = mIso[2].padStart(2, '0'), dd = mIso[3].padStart(2, '0');
+        return { dd, mm, yyyy, slash: `${dd}/${mm}/${yyyy}`, us: `${dd}_${mm}_${yyyy}`, short: `${dd}/${mm}` };
+      }
+      const mVn = raw.match(/^(\d{1,2})[/\-._](\d{1,2})[/\-._](\d{2,4})$/);
+      if (!mVn) return null;
+      const dd = mVn[1].padStart(2, '0'), mm = mVn[2].padStart(2, '0');
+      const yyyy = mVn[3].length === 2 ? '20' + mVn[3] : mVn[3];
+      return { dd, mm, yyyy, slash: `${dd}/${mm}/${yyyy}`, us: `${dd}_${mm}_${yyyy}`, short: `${dd}/${mm}` };
+    }
+
+    function computeTargetFileName(item) {
+      return item.origName;
+    }
+
+    function renderDriveFileList() {
+      const wrap = document.getElementById('drFileList');
+      wrap.innerHTML = '';
+      if (!APP_STATE.driveFiles.length) {
+        wrap.innerHTML = '<div class="small-muted text-center py-2.5 bg-surface-container-low/70 rounded-lg border border-outline-variant/60">Chưa có file nào được chọn. Kéo-thả 1 lúc cả 2–3 file PDF vào ô phía trên!</div>';
+        updateDriveNamePreview();
+        return;
+      }
+      APP_STATE.driveFiles.forEach((item, idx) => {
+        const div = document.createElement('div');
+        div.className = 'file-item';
+        div.innerHTML = `
+          <div class="fi-icon"><span class="material-symbols-outlined">picture_as_pdf</span></div>
+          <div class="min-w-0">
+            <div class="fi-name">${escapeHtml(item.origName)}</div>
+            <div class="fi-meta">${escapeHtml(item.sizeText)}</div>
+          </div>
+          <button type="button" class="fi-del" title="Xóa file này" onclick="removeDriveFile(${idx})">
+            <span class="material-symbols-outlined" style="font-size:18px">delete</span>
+          </button>
+        `;
+        wrap.appendChild(div);
+      });
+      updateDriveNamePreview();
+    }
+
+    function removeDriveFile(idx) {
+      APP_STATE.driveFiles.splice(idx, 1);
+      renderDriveFileList();
+    }
+
+    function clearDriveFiles() {
+      APP_STATE.driveFiles = [];
+      renderDriveFileList();
+    }
+
+    async function stageMultipleFiles(fileList) {
+      if (!fileList || !fileList.length) return;
+      setStatus('drStatus', `Đang nạp ${fileList.length} file vào hàng chờ...`, 'info');
+      for (const file of Array.from(fileList)) {
+        const uid = APP_STATE.nextFileUid++;
+        const res = await fetch('/api/stage_upload', {
+          method: 'POST',
+          headers: { 'X-Filename': encodeURIComponent(file.name), 'X-Slot': `bundle_${uid}` },
+          body: file
+        });
+        const data = await res.json();
+        if (!data.success) {
+          setStatus('drStatus', `Lỗi nạp file ${file.name}: ${data.error}`, 'err');
+          continue;
+        }
+        APP_STATE.driveFiles.push({
+          uid,
+          origName: file.name,
+          sizeText: `${(file.size / 1024 / 1024).toFixed(2)} MB • Từ máy tính`,
+          path: data.path,
+          role: 'original'
+        });
+      }
+      renderDriveFileList();
+      setStatus('drStatus', `Đã nạp tổng cộng ${APP_STATE.driveFiles.length} file. Kiểm tra lại tên ở khung bên phải rồi bấm Push!`, 'ok');
+    }
+
+    function attachSelectedOutputPdf() {
+      const p = document.getElementById('drSelectOutputPdf').value;
+      if (!p) return;
+      const name = p.split(/[\\/]/).pop();
+      APP_STATE.driveFiles.push({
+        uid: APP_STATE.nextFileUid++,
+        origName: name,
+        sizeText: 'Chọn từ thư mục output/',
+        path: p,
+        role: 'original'
+      });
+      renderDriveFileList();
+    }
+
+    function updateDriveNamePreview() {
+      const cls = getClassById(document.getElementById('drClass').value);
+      if (!cls) return;
+      const buoi = document.getElementById('drBuoiNum').value || '??';
+      const cur = fmtDateParts(document.getElementById('drCurDate').value);
+      const prev = fmtDateParts(document.getElementById('drPrevDate').value);
+      const topic = document.getElementById('drTopicName').value.trim() || '<Tên bài học>';
+      const merge = document.getElementById('drMergeWorksheetToNotes').checked;
+      const isNotesFile = (n) => {
+        const low = String(n || '').normalize('NFC').toLowerCase();
+        return low.includes('vở ghi') || low.includes('vo ghi') || low.includes('vở_ghi') || low.includes('voghi');
+      };
+      const isAnswerFile = (n) => {
+        const low = String(n || '').normalize('NFC').toLowerCase();
+        return low.includes('đáp án') || low.includes('dap an') || low.includes('đáp_án') || low.includes('dap_an');
+      };
+      const hasWs = APP_STATE.driveFiles.some(f => !isNotesFile(f.origName) && !isAnswerFile(f.origName));
+
+      const folderName = `Buổi ${buoi} (ngày ${cur ? cur.slash : 'dd/mm/yyyy'}): ${topic}`;
+      let filesHtml = '';
+      if (!APP_STATE.driveFiles.length) {
+        filesHtml = `<div style="color:#94a3b8">&nbsp;&nbsp;└── (Kéo-thả 1 lúc nhiều file PDF vào ô bên trái để xem trước)</div>`;
+      } else {
+        filesHtml = APP_STATE.driveFiles.map((item, idx) => {
+          const branch = idx === APP_STATE.driveFiles.length - 1 ? '└──' : '├──';
+          const targetName = computeTargetFileName(item);
+          const mergeTag = (isNotesFile(item.origName) && merge && hasWs) ? ' <span style="color:#fbbf24">(+ ghép Phiếu bài đầu file)</span>' : '';
+          return `<div>&nbsp;&nbsp;${branch} ${escapeHtml(targetName)}${mergeTag}</div>`;
+        }).join('');
+      }
+
+      document.getElementById('drNamePreview').innerHTML = `
+        <div class="term-bar">
+          <span>GOOGLE DRIVE TREE PREVIEW</span>
+          <span>CMATH STANDARD</span>
+        </div>
+        <div><span class="hl">${escapeHtml(cls.drive_folder_name || cls.id)} /</span> ${cls.drive_folder_id ? '' : '<span style="color:#f87171">(Chưa gắn Folder ID — dán ở Tab 4)</span>'}</div>
+        <div><span class="ok">└── ${escapeHtml(folderName)} /</span></div>
+        ${filesHtml}
+      `;
+
+      if (cur && prev) {
+        document.getElementById('drZaloMsg').value =
+          `Em xin gửi vở ghi của buổi học ngày ${cur.short} và đáp án bài tập về nhà của buổi học ngày ${prev.short}, kính nhờ phụ huynh nhắc nhở các con tham khảo và chữa lại bài cẩn thận ạ.\nDo đã gửi đáp án BTVN lên nhóm lớp nên em xin phép không nhận thêm bài nộp muộn nữa ạ.`;
+      } else if (cur) {
+        document.getElementById('drZaloMsg').value =
+          `Em xin gửi vở ghi của buổi học ngày ${cur.short}, kính nhờ phụ huynh nhắc nhở các con ôn lại kiến thức và làm bài tập về nhà đầy đủ ạ.`;
+      }
+    }
+
+    async function suggestNextBuoiFromDrive() {
+      const cid = document.getElementById('drClass').value;
+      setStatus('drStatus', `Đang kiểm tra thư mục Drive của lớp ${cid}...`, 'info');
+      const res = await fetch('/api/drive/suggest_next', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ class_id: cid })
+      });
+      const data = await res.json();
+      if (!data.success) {
+        setStatus('drStatus', 'Lỗi: ' + data.error, 'err');
+        return;
+      }
+      document.getElementById('drBuoiNum').value = data.next_buoi;
+      const items = (data.recent_folders || []).map(f =>
+        `<div class="flex items-center gap-2 px-3 py-2 border-b last:border-b-0 border-outline-variant/60">
+          <span class="material-symbols-outlined text-primary-container" style="font-size:17px">folder</span>
+          <span class="truncate text-on-surface">${escapeHtml(f.name)}</span>
+        </div>`
+      ).join('');
+      document.getElementById('drExistingFolders').innerHTML = `
+        <div class="font-semibold text-on-surface-variant mb-1.5">Folder gần đây trên Drive (${data.total_folders} buổi)</div>
+        <div class="border border-outline-variant/70 rounded-xl overflow-hidden bg-surface-container-low/40">${items}</div>
+      `;
+      updateDriveNamePreview();
+      setStatus('drStatus', `Gợi ý số buổi tiếp theo: Buổi ${data.next_buoi}.`, 'ok');
+    }
+
+    async function publishToDrive() {
+      const cid = document.getElementById('drClass').value;
+      const buoi = document.getElementById('drBuoiNum').value;
+      const curDate = document.getElementById('drCurDate').value.trim();
+      const prevDate = document.getElementById('drPrevDate').value.trim();
+      const topic = document.getElementById('drTopicName').value.trim();
+      if (!curDate) return setStatus('drStatus', 'Vui lòng chọn Ngày buổi học mới trên lịch.', 'err');
+      if (!APP_STATE.driveFiles.length) {
+        return setStatus('drStatus', 'Vui lòng kéo-thả ít nhất 1 file PDF vào ô kéo-thả.', 'err');
+      }
+
+      const btn = document.getElementById('btnPublishDrive');
+      btn.disabled = true;
+      setStatus('drStatus', `Đang tạo folder buổi mới và upload ${APP_STATE.driveFiles.length} file lên Google Drive...`, 'info');
+      try {
+        const res = await fetch('/api/drive/publish', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            class_id: cid,
+            buoi_num: buoi,
+            session_date: curDate,
+            prev_homework_date: prevDate,
+            topic_name: topic,
+            files: APP_STATE.driveFiles.map(f => ({ path: f.path, role: f.role, orig_name: f.origName })),
+            merge_worksheet_into_notes: document.getElementById('drMergeWorksheetToNotes').checked
+          })
+        });
+        const data = await res.json();
+        if (!data.success) {
+          setStatus('drStatus', 'Lỗi push Drive: ' + data.error, 'err');
+          return;
+        }
+        setStatus('drStatus', `Hoàn tất! Đã ${data.folder.reused ? 'mở lại' : 'tạo mới'} folder "${data.folder.name}" và upload ${data.uploaded.length} file.`, 'ok');
+        const linksHtml = `
+          <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[13px]">
+            <div class="font-semibold text-emerald-900">
+              📁 <a href="${data.folder.webViewLink}" target="_blank" class="underline">${escapeHtml(data.folder.name)}</a>
+            </div>
+            <ul class="mt-2 space-y-1 pl-4 list-disc text-emerald-800">
+              ${data.uploaded.map(u => `<li><a href="${u.webViewLink}" target="_blank" class="underline font-medium">${escapeHtml(u.name)}</a> ${u.updated ? '(đã cập nhật đè bản mới)' : '(tải lên mới)'}</li>`).join('')}
+            </ul>
+          </div>`;
+        document.getElementById('drResultLinks').innerHTML = linksHtml;
+      } catch (e) {
+        setStatus('drStatus', 'Lỗi: ' + e, 'err');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function copyZaloMsg() {
+      const txt = document.getElementById('drZaloMsg').value;
+      navigator.clipboard.writeText(txt).then(() => setStatus('drStatus', 'Đã copy mẫu tin nhắn Zalo vào Clipboard!', 'ok'));
+    }
+
+    // ===================== TAB 4: DYNAMIC CLASS MANAGER & TEMPLATES =====================
+    function toggleAddClassDrawer(forceState) {
+      const el = document.getElementById('addClassDrawer');
+      if (!el) return;
+      const open = typeof forceState === 'boolean' ? forceState : (el.style.display === 'none');
+      el.style.display = open ? 'block' : 'none';
+    }
+
+    function onNewClassIdInput() {
+      const rawId = document.getElementById('newClsId').value.trim();
+      const code = rawId.replace(/^(?:\d{2})?TX[._\-\s]*/i, '').trim() || rawId;
+      const gradeMatch = code.match(/^([6789])/);
+      if (gradeMatch) {
+        document.getElementById('newClsGrade').value = gradeMatch[1];
+        onNewClassGradeChange();
+      }
+      if (code) {
+        const isHC = code.toUpperCase().includes('HC');
+        document.getElementById('newClsHeader').placeholder = `${isHC ? 'Toán cận chuyên' : 'Toán chất lượng cao'} - ${code}`;
+        if (isHC) document.getElementById('newClsSubject').value = 'geometry';
+      }
+    }
+
+    function onNewClassGradeChange() {
+      const g = document.getElementById('newClsGrade').value;
+      document.getElementById('newClsProfile').value = (g === '8' || g === '9') ? 'grade9' : 'grade7';
+    }
+
+    async function createNewClass() {
+      const cid = document.getElementById('newClsId').value.trim();
+      if (!cid) return setStatus('setClassesStatus', 'Vui lòng nhập Mã lớp (VD: 26TX.8HC1).', 'err');
+      if (APP_STATE.classes.some(c => c.id.toLowerCase() === cid.toLowerCase())) {
+        return setStatus('setClassesStatus', `Lớp "${cid}" đã tồn tại trong danh sách.`, 'err');
+      }
+      const newEntry = {
+        id: cid,
+        grade: document.getElementById('newClsGrade').value,
+        subject_type: document.getElementById('newClsSubject').value,
+        profile: document.getElementById('newClsProfile').value,
+        teacher: document.getElementById('newClsTeacher').value.trim(),
+        schedule: document.getElementById('newClsSchedule').value.trim(),
+        header_subject: document.getElementById('newClsHeader').value.trim(),
+        sheet_id: document.getElementById('newClsSheet').value.trim(),
+        drive_folder_id: document.getElementById('newClsFolder').value.trim(),
+      };
+      const allClasses = [...collectEditedClasses(), newEntry];
+      const res = await fetch('/api/classes/save', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ classes: allClasses })
+      });
+      const data = await res.json();
+      if (!data.success) return setStatus('setClassesStatus', 'Lỗi thêm lớp: ' + data.error, 'err');
+      ['newClsId', 'newClsTeacher', 'newClsSchedule', 'newClsHeader', 'newClsSheet', 'newClsFolder'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      toggleAddClassDrawer(false);
+      setStatus('setClassesStatus', `Đã thêm lớp "${cid}" thành công! Lớp mới đã tự động hiển thị trên toàn bộ các tab.`, 'ok');
+      await refreshBootstrap();
+    }
+
+    async function deleteClassAt(idx) {
+      const cls = APP_STATE.classes[idx];
+      if (!cls) return;
+      if (APP_STATE.classes.length <= 1) {
+        return setStatus('setClassesStatus', 'Phải giữ lại ít nhất 1 lớp trong hệ thống.', 'err');
+      }
+      if (!confirm(`Xóa lớp "${cls.id}" khỏi danh sách quản lý?\n(Không xóa dữ liệu thật trên Google Sheets hay Google Drive.)`)) {
+        return;
+      }
+      const remaining = collectEditedClasses().filter((_, i) => i !== idx);
+      const res = await fetch('/api/classes/save', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ classes: remaining })
+      });
+      const data = await res.json();
+      setStatus('setClassesStatus', data.success ? `Đã xóa lớp "${cls.id}" khỏi danh sách.` : ('Lỗi: ' + data.error), data.success ? 'ok' : 'err');
+      await refreshBootstrap();
+    }
+
+    function collectEditedClasses() {
+      return APP_STATE.classes.map((c, idx) => {
+        const q = sel => document.querySelector(`${sel}[data-idx="${idx}"]`);
+        return {
+          ...c,
+          grade: q('.cfg-grade') ? q('.cfg-grade').value : c.grade,
+          subject_type: q('.cfg-subject') ? q('.cfg-subject').value : c.subject_type,
+          profile: q('.cfg-profile') ? q('.cfg-profile').value : c.profile,
+          teacher: q('.cfg-teacher') ? q('.cfg-teacher').value.trim() : c.teacher,
+          schedule: q('.cfg-schedule') ? q('.cfg-schedule').value.trim() : c.schedule,
+          header_subject: q('.cfg-header') ? q('.cfg-header').value.trim() : c.header_subject,
+          sheet_id: q('.cfg-sheet') ? q('.cfg-sheet').value.trim() : c.sheet_id,
+          drive_folder_id: q('.cfg-folder') ? q('.cfg-folder').value.trim() : c.drive_folder_id,
+          form_btvn_url: q('.cfg-form-url') ? q('.cfg-form-url').value.trim() : (c.form_btvn_url || '')
+        };
+      });
+    }
+
+    function renderClassesConfigEditor() {
+      const wrap = document.getElementById('classesConfigList');
+      wrap.innerHTML = '';
+      APP_STATE.classes.forEach((c, idx) => {
+        const isTest = String(c.id || '').startsWith('[TEST]') || c.group === 'TEST';
+        const div = document.createElement('div');
+        div.className = 'p-4 border border-outline-variant/80 rounded-xl bg-surface-container-low/55 space-y-2.5';
+        div.innerHTML = `
+          <div class="flex items-center justify-between gap-2 pb-2 border-b border-outline-variant/60">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="font-display font-bold text-[14px] text-primary truncate">${escapeHtml(c.id)}</span>
+              <span class="badge ${isTest ? 'st-locked' : 'st-class'}">${isTest ? 'Sandbox' : ('Khối ' + escapeHtml(c.grade))}</span>
+            </div>
+            <button type="button" title="Xóa lớp này" onclick="deleteClassAt(${idx})" class="w-7 h-7 rounded-lg text-error hover:bg-error-container/70 inline-flex items-center justify-center border-0 bg-transparent cursor-pointer shrink-0">
+              <span class="material-symbols-outlined" style="font-size:18px">delete</span>
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div>
+              <label class="field-label">Khối</label>
+              <select class="cfg-grade" data-idx="${idx}">
+                ${['9','8','7','6','THPT'].map(g => `<option value="${g}" ${String(c.grade)===g?'selected':''}>${g === 'THPT' ? 'THPT' : ('Lớp ' + g)}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Phân môn</label>
+              <select class="cfg-subject" data-idx="${idx}">
+                <option value="geometry" ${c.subject_type==='geometry'?'selected':''}>Hình học</option>
+                <option value="algebra" ${c.subject_type==='algebra'?'selected':''}>Đại số / Số học</option>
+                <option value="mixed" ${c.subject_type==='mixed'?'selected':''}>Tổng hợp</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Bộ mẫu nhận xét</label>
+              <select class="cfg-profile" data-idx="${idx}">
+                <option value="grade9" ${c.profile==='grade9'?'selected':''}>Mẫu chuẩn chung (6–9)</option>
+                <option value="grade7" ${c.profile==='grade7'?'selected':''}>Mẫu lớp cô dạy (6–9)</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="field-label">Giáo viên</label>
+              <input type="text" class="cfg-teacher" data-idx="${idx}" value="${escapeHtml(c.teacher)}" />
+            </div>
+            <div>
+              <label class="field-label">Lịch học</label>
+              <input type="text" class="cfg-schedule" data-idx="${idx}" value="${escapeHtml(c.schedule)}" />
+            </div>
+          </div>
+          <div>
+            <label class="field-label">Tiêu đề đầu phiếu PDF</label>
+            <input type="text" class="cfg-header" data-idx="${idx}" value="${escapeHtml(c.header_subject || '')}" />
+          </div>
+          <div>
+            <label class="field-label">Google Sheet ID (hoặc URL)</label>
+            <input type="text" class="cfg-sheet" data-idx="${idx}" value="${escapeHtml(c.sheet_id)}" />
+          </div>
+          <div>
+            <label class="field-label">Google Drive Folder ID (hoặc URL)</label>
+            <input type="text" class="cfg-folder" data-idx="${idx}" value="${escapeHtml(c.drive_folder_id)}" placeholder="Dán link https://drive.google.com/drive/folders/..." />
+          </div>
+          <div>
+            <label class="field-label">Link Google Form Nộp Đáp Án (bỏ trống = tự lấy theo Khối)</label>
+            <input type="text" class="cfg-form-url" data-idx="${idx}" value="${escapeHtml(c.form_btvn_url || '')}" placeholder="Tự động theo Khối Thanh Xuân" />
+          </div>
+        `;
+        wrap.appendChild(div);
+      });
+    }
+
+    async function saveClassesConfig() {
+      const updated = collectEditedClasses();
+      const res = await fetch('/api/classes/save', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ classes: updated })
+      });
+      const data = await res.json();
+      setStatus('setClassesStatus', data.success ? `Đã lưu danh sách ${updated.length} lớp thành công!` : ('Lỗi: ' + data.error), data.success ? 'ok' : 'err');
+      await refreshBootstrap();
+    }
+
+    async function autoFind7C1Folder() {
+      setStatus('setClassesStatus', 'Đang tìm thư mục 7C1 trên Google Drive...', 'info');
+      const res = await fetch('/api/drive/search_folders', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ query: '7C1' })
+      });
+      const data = await res.json();
+      if (!data.success) return setStatus('setClassesStatus', 'Lỗi: ' + data.error, 'err');
+      const folders = data.folders || [];
+      if (!folders.length) {
+        return setStatus('setClassesStatus', 'Không tìm thấy folder nào có chữ "7C1". Bạn hãy copy link folder Drive của lớp 7C1 dán vào ô ở trên rồi bấm Lưu.', 'info');
+      }
+      const listTxt = folders.map(f => `${f.name} -> ID: ${f.id}`).join('\n');
+      setStatus('setClassesStatus', `Tìm thấy ${folders.length} thư mục:\n${listTxt}\n(Đã tự điền ID đầu tiên vào ô 26TX.7C1 — nhớ kiểm tra lại và bấm Lưu!)`, 'ok');
+      const idx7 = APP_STATE.classes.findIndex(c => c.id === '26TX.7C1');
+      if (idx7 >= 0) {
+        document.querySelector(`.cfg-folder[data-idx="${idx7}"]`).value = folders[0].id;
+      }
+    }
+
+    let _oauthPollTimer = null;
+
+    function startOAuthPolling(prevEmail, prevMode) {
+      if (_oauthPollTimer) clearInterval(_oauthPollTimer);
+      let ticks = 0;
+      _oauthPollTimer = setInterval(async () => {
+        ticks += 1;
+        if (ticks > 45) {
+          clearInterval(_oauthPollTimer);
+          _oauthPollTimer = null;
+          return;
+        }
+        try {
+          const r = await fetch('/api/bootstrap');
+          const d = await r.json();
+          const a = d.auth_status || {};
+          if (a.mode === 'oauth' && (prevMode !== 'oauth' || (a.email && a.email !== prevEmail))) {
+            clearInterval(_oauthPollTimer);
+            _oauthPollTimer = null;
+            await refreshBootstrap();
+            showToast('Đã đăng nhập Google: ' + (a.email || 'Thành công'), 'ok');
+          }
+        } catch (e) {}
+      }, 2000);
+    }
+
+    async function startGoogleOAuth(selectAccount = false) {
+      closeAccountPopover();
+      const prevEmail = APP_STATE.authStatus?.email || '';
+      const prevMode = APP_STATE.authStatus?.mode || 'none';
+      showToast('Đang mở trang đăng nhập tài khoản Google...', 'info');
+      try {
+        const res = await fetch('/api/oauth/start', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ select_account: !!selectAccount, open_browser: true })
+        });
+        const data = await res.json();
+        if (!data.success) {
+          showToast(data.error || 'Chưa cấu hình ứng dụng Google OAuth', 'err');
+          openMainTab('settings');
+          const det = document.getElementById('advSettingsDetails');
+          if (det) det.open = true;
+          return setStatus('setAuthStatus', 'Lỗi: ' + data.error, 'err');
+        }
+        if (!data.opened_system_browser) {
+          const w = window.open(data.auth_url, '_blank');
+          if (!w) window.location.href = data.auth_url;
+        }
+        startOAuthPolling(prevEmail, prevMode);
+        showToast('Đã mở cửa sổ chọn tài khoản Google trên trình duyệt! Sau khi xác nhận, app sẽ tự cập nhật.', 'ok');
+      } catch (e) {
+        showToast('Không kết nối được server backend! Hãy mở lại http://127.0.0.1:8568 (Chay_App_Tro_Giang.bat).', 'err');
+      }
+    }
+
+    async function logoutGoogleOAuth() {
+      closeAccountPopover();
+      try {
+        const res = await fetch('/api/oauth/logout', { method: 'POST' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        await refreshBootstrap();
+        showToast('Đã đăng xuất tài khoản Google.', 'ok');
+      } catch (e) {
+        showToast('Không kết nối được server backend! Hãy mở lại http://127.0.0.1:8568 (Chay_App_Tro_Giang.bat).', 'err');
+      }
+    }
+
+    async function saveGeminiKey() {
+      const key = document.getElementById('setApiKey').value.trim();
+      if (!key) return setStatus('setAuthStatus', 'Vui lòng nhập GEMINI_API_KEY.', 'err');
+      const res = await fetch('/api/save_key', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ api_key: key })
+      });
+      const data = await res.json();
+      setStatus('setAuthStatus', data.message || 'Đã lưu!', data.success ? 'ok' : 'err');
+      document.getElementById('setApiKey').value = '';
+      await refreshBootstrap();
+    }
+
+    async function runSampleCommentTest() {
+      const res = await fetch('/api/preview_sample', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          profile: document.getElementById('tsProfile').value,
+          subject_mode: document.getElementById('tsSubjectMode').value,
+          ki_nang: document.getElementById('tsKiNang').value,
+          trinh_bay: document.getElementById('tsTrinhBay').value,
+          done_str: document.getElementById('tsDone').value,
+          right_str: document.getElementById('tsRight').value,
+          missing_str: document.getElementById('tsMissingStr').value,
+          wrong_str: document.getElementById('tsWrongStr').value,
+          raw_prev_topic: document.getElementById('tsTopic').value
+        })
+      });
+      const data = await res.json();
+      if (!data.success) return setStatus('tsOutput', 'Lỗi: ' + data.error, 'err');
+      const totalTxt = data.total_items ? `/${data.total_items}` : '';
+      const metaLine = `Chuyên đề rút gọn: "${data.core_topic}" | Thiếu: ${data.missing_count ?? 0}${totalTxt} ý (${data.missing_level || '-'}) | Sai: ${data.wrong_count ?? 0} ý (${data.wrong_level || '-'})`;
+      setStatus('tsOutput', `${metaLine}\n\n${data.comment}`, 'ok');
+    }
+
+    async function saveTemplatesJson() {
+      try {
+        const parsed = JSON.parse(document.getElementById('tplJsonEditor').value);
+        const res = await fetch('/api/templates/save', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ templates: parsed })
+        });
+        const data = await res.json();
+        setStatus('tplStatus', data.success ? 'Đã lưu bộ mẫu nhận xét thành công!' : ('Lỗi: ' + data.error), data.success ? 'ok' : 'err');
+      } catch (e) {
+        setStatus('tplStatus', 'JSON không hợp lệ: ' + e, 'err');
+      }
+    }
+
+    // ===================== DRAG & DROP WIRING =====================
+    function wireDropzone(dzId, inputId, onFiles) {
+      const dz = document.getElementById(dzId);
+      const inp = document.getElementById(inputId);
+      inp.addEventListener('change', () => onFiles(inp.files));
+      dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dragover'); });
+      dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+      dz.addEventListener('drop', e => {
+        e.preventDefault();
+        dz.classList.remove('dragover');
+        if (e.dataTransfer.files && e.dataTransfer.files.length) {
+          onFiles(e.dataTransfer.files);
+        }
+      });
+    }
+
+    wireDropzone('dzSolve', 'svFiles', files => {
+      document.getElementById('dzSolveLabel').textContent = Array.from(files).map(f => f.name).join(', ');
+    });
+    wireDropzone('dzBundle', 'fileBundle', files => {
+      stageMultipleFiles(files);
+      document.getElementById('fileBundle').value = '';
+    });
+    renderDriveFileList();
+    wireDropzone('dzSecret', 'fileSecret', async files => {
+      if (!files[0]) return;
+      const txt = await files[0].text();
+      const res = await fetch('/api/oauth/save_secret', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ raw_json: txt })
+      });
+      const data = await res.json();
+      document.getElementById('lblSecret').textContent = data.success ? `✓ Đã nạp ${files[0].name}` : ('Lỗi: ' + data.error);
+      setStatus('setAuthStatus', data.success ? 'Đã lưu client_secret.json! Giờ bấm "Đăng Nhập Google (OAuth 1 lần)".' : ('Lỗi: ' + data.error), data.success ? 'ok' : 'err');
+      await refreshBootstrap();
+    });
+
+    // Check URL query for post-OAuth return
+    const qs = new URLSearchParams(window.location.search);
+    if (qs.get('oauth') === 'ok') {
+      showToast('Đã đăng nhập tài khoản Google thành công!', 'ok');
+    }
+    if (qs.get('tab') === 'settings') {
+      openMainTab('settings');
+    } else {
+      openMainTab('sheets');
+    }
+    refreshBootstrap();
+  </script>
+</body>
+</html>

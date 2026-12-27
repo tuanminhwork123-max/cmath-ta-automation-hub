@@ -1,0 +1,16 @@
+.env
+config/client_secret.json
+config/google_token.json
+config/antigravity_bridge.json
+config/classes.json
+config/form_links.json
+config/form_schemas.json
+config/form_submissions.json
+config/chrome_form_profile/
+output/*
+!output/.gitkeep
+graphify-out/
+.antigravitycli/
+tasks/
+__pycache__/
+*.pyc

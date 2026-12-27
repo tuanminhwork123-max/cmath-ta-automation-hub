@@ -1,0 +1,430 @@
+{
+  "class_line": "-Trên lớp: Con chăm chỉ nghe giảng, chịu khó tiếp thu bài và ghi chép kiến thức.",
+  "fallback_topic_phrase": "kiến thức bài cũ",
+  "profiles": {
+    "grade9": {
+      "label": "Mẫu chuẩn chung (Khối 6–9 — Đại số & Hình học, dùng 'vở ghi')",
+      "completion_and_presentation": {
+        "full": {
+          "rất tốt": {
+            "tb_tot": "Con hoàn thành đầy đủ BTVN, trình bày tốt.",
+            "tb_kha_tot": "Con hoàn thành đầy đủ BTVN, tuy nhiên con cần trình bày cẩn thận hơn.",
+            "tb_kha": "Con hoàn thành đầy đủ BTVN, tuy nhiên con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn."
+          },
+          "tốt": {
+            "tb_tot": "Con hoàn thành đầy đủ BTVN, bài làm tốt, trình bày tốt.",
+            "tb_kha_tot": "Con hoàn thành đầy đủ BTVN, bài làm tốt, tuy nhiên con cần trình bày cẩn thận hơn.",
+            "tb_kha": "Con hoàn thành đầy đủ BTVN, bài làm tốt, tuy nhiên con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn."
+          },
+          "khá tốt": {
+            "tb_tot": "Con hoàn thành đầy đủ BTVN, mức độ làm bài khá tốt, trình bày tốt.",
+            "tb_kha_tot": "Con hoàn thành đầy đủ BTVN, mức độ làm bài khá tốt, tuy nhiên con cần trình bày cẩn thận hơn.",
+            "tb_kha": "Con hoàn thành đầy đủ BTVN, mức độ làm bài khá tốt, tuy nhiên con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn."
+          },
+          "khá": {
+            "tb_tot": "Con có ý thức hoàn thành đầy đủ BTVN, trình bày tốt.",
+            "tb_kha_tot": "Con có ý thức hoàn thành đầy đủ BTVN, tuy nhiên con cần trình bày cẩn thận hơn.",
+            "tb_kha": "Con có ý thức hoàn thành đầy đủ BTVN, tuy nhiên con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn."
+          },
+          "trung bình": {
+            "tb_tot": "Con có cố gắng hoàn thành đủ BTVN, trình bày tốt.",
+            "tb_kha_tot": "Con có cố gắng hoàn thành đủ BTVN, tuy nhiên con cần trình bày cẩn thận hơn.",
+            "tb_kha": "Con có cố gắng hoàn thành đủ BTVN, tuy nhiên con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn."
+          },
+          "yếu": {
+            "tb_tot": "Con có nộp đủ BTVN, trình bày tốt.",
+            "tb_kha_tot": "Con có nộp đủ BTVN, tuy nhiên con cần trình bày cẩn thận hơn.",
+            "tb_kha": "Con có nộp đủ BTVN, tuy nhiên con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn."
+          }
+        },
+        "missing_few": {
+          "rất tốt": {
+            "tb_tot": "Con hoàn thành bài rất tốt, làm gần đủ BTVN, trình bày tốt.",
+            "tb_kha_tot": "Con hoàn thành bài rất tốt, làm gần đủ BTVN, tuy nhiên con cần trình bày cẩn thận hơn.",
+            "tb_kha": "Con hoàn thành bài rất tốt, làm gần đủ BTVN, tuy nhiên con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn."
+          },
+          "tốt": {
+            "tb_tot": "Con hoàn thành bài tốt, làm gần đủ BTVN, trình bày tốt.",
+            "tb_kha_tot": "Con hoàn thành bài tốt, làm gần đủ BTVN, tuy nhiên con cần trình bày cẩn thận hơn.",
+            "tb_kha": "Con hoàn thành bài tốt, làm gần đủ BTVN, tuy nhiên con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn."
+          },
+          "khá tốt": {
+            "tb_tot": "Con hoàn thành bài khá tốt, làm gần đủ BTVN, trình bày tốt.",
+            "tb_kha_tot": "Con hoàn thành bài khá tốt, làm gần đủ BTVN, tuy nhiên con cần trình bày cẩn thận hơn.",
+            "tb_kha": "Con hoàn thành bài khá tốt, làm gần đủ BTVN, tuy nhiên con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn."
+          },
+          "khá": {
+            "tb_tot": "Con làm gần đủ BTVN, trình bày tốt.",
+            "tb_kha_tot": "Con làm gần đủ BTVN, tuy nhiên con cần trình bày cẩn thận hơn.",
+            "tb_kha": "Con làm gần đủ BTVN, tuy nhiên con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn."
+          },
+          "trung bình": {
+            "tb_tot": "Con làm gần đủ BTVN, trình bày tốt.",
+            "tb_kha_tot": "Con làm gần đủ BTVN, tuy nhiên con cần trình bày cẩn thận hơn.",
+            "tb_kha": "Con làm gần đủ BTVN, tuy nhiên con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn."
+          },
+          "yếu": {
+            "tb_tot": "Con có cố gắng làm gần đủ BTVN, trình bày tốt.",
+            "tb_kha_tot": "Con có cố gắng làm gần đủ BTVN, tuy nhiên con cần trình bày cẩn thận hơn.",
+            "tb_kha": "Con có cố gắng làm gần đủ BTVN, tuy nhiên con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn."
+          }
+        },
+        "missing_some": {
+          "rất tốt": {
+            "tb_tot": "Con hoàn thành bài rất tốt, trình bày tốt, tuy nhiên vẫn còn một số ý chưa làm được.",
+            "tb_kha_tot": "Con hoàn thành bài rất tốt, con cần trình bày cẩn thận hơn và vẫn còn một số ý chưa làm được.",
+            "tb_kha": "Con hoàn thành bài rất tốt, con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn và vẫn còn một số ý chưa làm được."
+          },
+          "tốt": {
+            "tb_tot": "Con hoàn thành bài tốt, trình bày tốt, tuy nhiên vẫn còn một số ý chưa làm được.",
+            "tb_kha_tot": "Con hoàn thành bài tốt, con cần trình bày cẩn thận hơn và vẫn còn một số ý chưa làm được.",
+            "tb_kha": "Con hoàn thành bài tốt, con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn và vẫn còn một số ý chưa làm được."
+          },
+          "khá tốt": {
+            "tb_tot": "Con hoàn thành bài khá tốt, trình bày tốt, tuy nhiên vẫn còn một số ý chưa làm được.",
+            "tb_kha_tot": "Con hoàn thành bài khá tốt, con cần trình bày cẩn thận hơn và vẫn còn một số ý chưa làm được.",
+            "tb_kha": "Con hoàn thành bài khá tốt, con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn và vẫn còn một số ý chưa làm được."
+          },
+          "khá": {
+            "tb_tot": "Con hoàn thành bài khá, trình bày tốt, tuy nhiên vẫn còn một số ý chưa làm được.",
+            "tb_kha_tot": "Con hoàn thành bài khá, con cần trình bày cẩn thận hơn và vẫn còn một số ý chưa làm được.",
+            "tb_kha": "Con hoàn thành bài khá, con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn và vẫn còn một số ý chưa làm được."
+          },
+          "trung bình": {
+            "tb_tot": "Con trình bày tốt nhưng vẫn còn một số ý BTVN chưa làm được.",
+            "tb_kha_tot": "Con cần trình bày cẩn thận hơn và vẫn còn một số ý BTVN chưa làm được.",
+            "tb_kha": "Con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn và vẫn còn một số ý BTVN chưa làm được."
+          },
+          "yếu": {
+            "tb_tot": "Con trình bày tốt nhưng vẫn còn một số ý BTVN chưa làm được.",
+            "tb_kha_tot": "Con cần trình bày cẩn thận hơn và vẫn còn một số ý BTVN chưa làm được.",
+            "tb_kha": "Con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn và vẫn còn một số ý BTVN chưa làm được."
+          }
+        },
+        "missing_several": {
+          "rất tốt": {
+            "tb_tot": "Con hoàn thành bài rất tốt, trình bày tốt, tuy nhiên vẫn còn thiếu vài ý BTVN.",
+            "tb_kha_tot": "Con hoàn thành bài rất tốt, tuy nhiên con cần trình bày cẩn thận hơn và vẫn còn thiếu vài ý BTVN.",
+            "tb_kha": "Con hoàn thành bài rất tốt, tuy nhiên con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn và vẫn còn thiếu vài ý BTVN."
+          },
+          "tốt": {
+            "tb_tot": "Con hoàn thành bài tốt, trình bày tốt, tuy nhiên vẫn còn thiếu vài ý BTVN.",
+            "tb_kha_tot": "Con hoàn thành bài tốt, tuy nhiên con cần trình bày cẩn thận hơn và vẫn còn thiếu vài ý BTVN.",
+            "tb_kha": "Con hoàn thành bài tốt, tuy nhiên con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn và vẫn còn thiếu vài ý BTVN."
+          },
+          "khá tốt": {
+            "tb_tot": "Con hoàn thành bài khá tốt, trình bày tốt, tuy nhiên vẫn còn thiếu vài ý BTVN.",
+            "tb_kha_tot": "Con hoàn thành bài khá tốt, tuy nhiên con cần trình bày cẩn thận hơn và vẫn còn thiếu vài ý BTVN.",
+            "tb_kha": "Con hoàn thành bài khá tốt, tuy nhiên con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn và vẫn còn thiếu vài ý BTVN."
+          },
+          "khá": {
+            "tb_tot": "Con hoàn thành bài khá, trình bày tốt, tuy nhiên vẫn còn thiếu vài ý BTVN.",
+            "tb_kha_tot": "Con hoàn thành bài khá, tuy nhiên con cần trình bày cẩn thận hơn và vẫn còn thiếu vài ý BTVN.",
+            "tb_kha": "Con hoàn thành bài khá, tuy nhiên con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn và vẫn còn thiếu vài ý BTVN."
+          },
+          "trung bình": {
+            "tb_tot": "Con trình bày tốt nhưng vẫn còn thiếu vài ý BTVN.",
+            "tb_kha_tot": "Con cần trình bày cẩn thận hơn, BTVN con vẫn còn thiếu vài ý.",
+            "tb_kha": "Con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn, BTVN con vẫn còn thiếu vài ý."
+          },
+          "yếu": {
+            "tb_tot": "Con trình bày tốt nhưng vẫn còn thiếu vài ý BTVN.",
+            "tb_kha_tot": "Con cần trình bày cẩn thận hơn, BTVN con vẫn còn thiếu vài ý.",
+            "tb_kha": "Con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn, BTVN con vẫn còn thiếu vài ý."
+          }
+        },
+        "missing_many": {
+          "rất tốt": {
+            "tb_tot": "Các bài đã làm con hoàn thành rất tốt và trình bày tốt, tuy nhiên con còn làm thiếu nhiều BTVN.",
+            "tb_kha_tot": "Các bài đã làm con hoàn thành rất tốt, tuy nhiên con cần trình bày cẩn thận hơn và còn làm thiếu nhiều BTVN.",
+            "tb_kha": "Các bài đã làm con hoàn thành rất tốt, tuy nhiên con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn và còn làm thiếu nhiều BTVN."
+          },
+          "tốt": {
+            "tb_tot": "Các bài đã làm con hoàn thành tốt và trình bày tốt, tuy nhiên con còn làm thiếu nhiều BTVN.",
+            "tb_kha_tot": "Các bài đã làm con hoàn thành tốt, tuy nhiên con cần trình bày cẩn thận hơn và còn làm thiếu nhiều BTVN.",
+            "tb_kha": "Các bài đã làm con hoàn thành tốt, tuy nhiên con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn và còn làm thiếu nhiều BTVN."
+          },
+          "khá tốt": {
+            "tb_tot": "Các bài đã làm con hoàn thành khá tốt và trình bày tốt, tuy nhiên con còn làm thiếu nhiều BTVN.",
+            "tb_kha_tot": "Các bài đã làm con hoàn thành khá tốt, tuy nhiên con cần trình bày cẩn thận hơn và còn làm thiếu nhiều BTVN.",
+            "tb_kha": "Các bài đã làm con hoàn thành khá tốt, tuy nhiên con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn và còn làm thiếu nhiều BTVN."
+          },
+          "khá": {
+            "tb_tot": "Con trình bày tốt nhưng con còn làm thiếu nhiều BTVN.",
+            "tb_kha_tot": "Con cần trình bày cẩn thận hơn, BTVN con còn làm thiếu nhiều.",
+            "tb_kha": "Con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn, BTVN con còn làm thiếu nhiều."
+          },
+          "trung bình": {
+            "tb_tot": "Con trình bày tốt nhưng làm thiếu nhiều BTVN.",
+            "tb_kha_tot": "Con cần trình bày cẩn thận hơn, BTVN con làm thiếu nhiều.",
+            "tb_kha": "Con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn, BTVN con làm thiếu nhiều."
+          },
+          "yếu": {
+            "tb_tot": "Con trình bày tốt nhưng làm thiếu nhiều BTVN, mới làm được rất ít bài.",
+            "tb_kha_tot": "Con cần trình bày cẩn thận hơn, BTVN con làm thiếu nhiều, mới làm được rất ít bài.",
+            "tb_kha": "Con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn, BTVN con làm thiếu nhiều, mới làm được rất ít bài."
+          }
+        }
+      },
+      "topic_mastery": {
+        "rất tốt": "Con đã nắm chắc {topic_phrase} và vận dụng rất tốt vào bài tập.",
+        "tốt": "Con nắm chắc và vận dụng tốt {topic_phrase}.",
+        "khá tốt": "Con nắm được {topic_phrase} và vận dụng khá tốt vào bài tập.",
+        "khá": "Con đã nắm được cơ bản {topic_phrase}.",
+        "trung bình": "Con mới nắm cơ bản {topic_phrase}, chưa vận dụng được vào nhiều dạng bài.",
+        "yếu": "Con chưa nắm vững và chưa vận dụng được {topic_phrase} vào bài tập."
+      },
+      "advice": {
+        "full_correct": {
+          "high": "Con cố gắng duy trì và tiếp tục phát huy.",
+          "other": "Con chú ý đọc kĩ vở ghi và ôn tập thường xuyên để nắm vững các dạng bài."
+        },
+        "missing_only": {
+          "high": "Con nên dành thêm thời gian suy nghĩ và chữa thêm các bài tập khó chưa làm được.",
+          "mid": "Con chú ý đọc kĩ vở ghi, dành thêm nhiều thời gian làm bài, kiểm tra kĩ và chữa thêm các bài tập chưa làm được.",
+          "low": "Con cần chú ý đọc kĩ lại vở ghi, dành thêm nhiều thời gian suy nghĩ làm bài và chữa thêm các bài tập chưa làm được."
+        },
+        "wrong_only": {
+          "one": {
+            "geometry": "Con chú ý đọc kĩ vở ghi, kiểm tra kĩ lập luận và nhớ chữa kĩ lại bài sai.",
+            "algebra": "Con chú ý đọc kĩ vở ghi, tính toán cẩn thận, kiểm tra kĩ bài làm và nhớ chữa kĩ lại bài sai."
+          },
+          "few": {
+            "geometry": "Tuy nhiên con còn sai vài ý, con chú ý đọc kĩ vở ghi, kiểm tra kĩ lập luận và nhớ chữa kĩ lại bài sai.",
+            "algebra": "Tuy nhiên con còn sai vài ý, con chú ý đọc kĩ vở ghi, tính toán cẩn thận, kiểm tra kĩ bài làm và nhớ chữa kĩ lại bài sai."
+          },
+          "many": {
+            "geometry": "Tuy nhiên con còn sai nhiều ý, con chú ý đọc kĩ vở ghi, kiểm tra kĩ lập luận và nhớ chữa kĩ lại bài sai.",
+            "algebra": "Tuy nhiên con còn sai nhiều ý, con chú ý đọc kĩ vở ghi, tính toán cẩn thận, kiểm tra kĩ bài làm và nhớ chữa kĩ lại bài sai."
+          }
+        },
+        "missing_and_wrong": {
+          "one": {
+            "geometry": "Con chú ý đọc kĩ vở ghi, dành thêm nhiều thời gian làm bài, kiểm tra kĩ lập luận và nhớ chữa kĩ lại bài sai và bài chưa làm được.",
+            "algebra": "Con chú ý đọc kĩ vở ghi, tính toán cẩn thận, dành thêm nhiều thời gian làm bài và nhớ chữa kĩ lại bài sai và bài chưa làm được."
+          },
+          "few": {
+            "geometry": "Tuy nhiên con còn sai vài ý, con chú ý đọc kĩ vở ghi, dành thêm nhiều thời gian làm bài, kiểm tra kĩ lập luận và nhớ chữa kĩ lại bài sai và bài chưa làm được.",
+            "algebra": "Tuy nhiên con còn sai vài ý, con chú ý đọc kĩ vở ghi, tính toán cẩn thận, dành thêm nhiều thời gian làm bài và nhớ chữa kĩ lại bài sai và bài chưa làm được."
+          },
+          "many": {
+            "geometry": "Tuy nhiên con còn sai nhiều ý, con chú ý đọc kĩ vở ghi, dành thêm nhiều thời gian làm bài, kiểm tra kĩ lập luận và nhớ chữa kĩ lại bài sai và bài chưa làm được.",
+            "algebra": "Tuy nhiên con còn sai nhiều ý, con chú ý đọc kĩ vở ghi, tính toán cẩn thận, dành thêm nhiều thời gian làm bài và nhớ chữa kĩ lại bài sai và bài chưa làm được."
+          }
+        }
+      }
+    },
+    "grade7": {
+      "label": "Mẫu lớp cô dạy (Khối 6–9 — Đại số & Hình học, dùng 'vở ghi của cô')",
+      "completion_and_presentation": {
+        "full": {
+          "rất tốt": {
+            "tb_tot": "Con hoàn thành đầy đủ BTVN, trình bày tốt.",
+            "tb_kha_tot": "Con hoàn thành đầy đủ BTVN, tuy nhiên con cần trình bày cẩn thận hơn.",
+            "tb_kha": "Con hoàn thành đầy đủ BTVN, tuy nhiên con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn."
+          },
+          "tốt": {
+            "tb_tot": "Con hoàn thành đầy đủ BTVN, bài làm tốt, trình bày tốt.",
+            "tb_kha_tot": "Con hoàn thành đầy đủ BTVN, bài làm tốt, tuy nhiên con cần trình bày cẩn thận hơn.",
+            "tb_kha": "Con hoàn thành đầy đủ BTVN, bài làm tốt, tuy nhiên con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn."
+          },
+          "khá tốt": {
+            "tb_tot": "Con hoàn thành đầy đủ BTVN, mức độ làm bài khá tốt, trình bày tốt.",
+            "tb_kha_tot": "Con hoàn thành đầy đủ BTVN, mức độ làm bài khá tốt, tuy nhiên con cần trình bày cẩn thận hơn.",
+            "tb_kha": "Con hoàn thành đầy đủ BTVN, mức độ làm bài khá tốt, tuy nhiên con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn."
+          },
+          "khá": {
+            "tb_tot": "Con có ý thức hoàn thành đầy đủ BTVN, trình bày tốt.",
+            "tb_kha_tot": "Con có ý thức hoàn thành đầy đủ BTVN, tuy nhiên con cần trình bày cẩn thận hơn.",
+            "tb_kha": "Con có ý thức hoàn thành đầy đủ BTVN, tuy nhiên con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn."
+          },
+          "trung bình": {
+            "tb_tot": "Con có cố gắng hoàn thành đủ BTVN, trình bày tốt.",
+            "tb_kha_tot": "Con có cố gắng hoàn thành đủ BTVN, tuy nhiên con cần trình bày cẩn thận hơn.",
+            "tb_kha": "Con có cố gắng hoàn thành đủ BTVN, tuy nhiên con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn."
+          },
+          "yếu": {
+            "tb_tot": "Con có nộp đủ BTVN, trình bày tốt.",
+            "tb_kha_tot": "Con có nộp đủ BTVN, tuy nhiên con cần trình bày cẩn thận hơn.",
+            "tb_kha": "Con có nộp đủ BTVN, tuy nhiên con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn."
+          }
+        },
+        "missing_few": {
+          "rất tốt": {
+            "tb_tot": "Con hoàn thành bài rất tốt, làm gần đủ BTVN, trình bày tốt.",
+            "tb_kha_tot": "Con hoàn thành bài rất tốt, làm gần đủ BTVN, tuy nhiên con cần trình bày cẩn thận hơn.",
+            "tb_kha": "Con hoàn thành bài rất tốt, làm gần đủ BTVN, tuy nhiên con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn."
+          },
+          "tốt": {
+            "tb_tot": "Con hoàn thành bài tốt, làm gần đủ BTVN, trình bày tốt.",
+            "tb_kha_tot": "Con hoàn thành bài tốt, làm gần đủ BTVN, tuy nhiên con cần trình bày cẩn thận hơn.",
+            "tb_kha": "Con hoàn thành bài tốt, làm gần đủ BTVN, tuy nhiên con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn."
+          },
+          "khá tốt": {
+            "tb_tot": "Con hoàn thành bài khá tốt, làm gần đủ BTVN, trình bày tốt.",
+            "tb_kha_tot": "Con hoàn thành bài khá tốt, làm gần đủ BTVN, tuy nhiên con cần trình bày cẩn thận hơn.",
+            "tb_kha": "Con hoàn thành bài khá tốt, làm gần đủ BTVN, tuy nhiên con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn."
+          },
+          "khá": {
+            "tb_tot": "Con làm gần đủ BTVN, trình bày tốt.",
+            "tb_kha_tot": "Con làm gần đủ BTVN, tuy nhiên con cần trình bày cẩn thận hơn.",
+            "tb_kha": "Con làm gần đủ BTVN, tuy nhiên con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn."
+          },
+          "trung bình": {
+            "tb_tot": "Con làm gần đủ BTVN, trình bày tốt.",
+            "tb_kha_tot": "Con làm gần đủ BTVN, tuy nhiên con cần trình bày cẩn thận hơn.",
+            "tb_kha": "Con làm gần đủ BTVN, tuy nhiên con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn."
+          },
+          "yếu": {
+            "tb_tot": "Con có cố gắng làm gần đủ BTVN, trình bày tốt.",
+            "tb_kha_tot": "Con có cố gắng làm gần đủ BTVN, tuy nhiên con cần trình bày cẩn thận hơn.",
+            "tb_kha": "Con có cố gắng làm gần đủ BTVN, tuy nhiên con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn."
+          }
+        },
+        "missing_some": {
+          "rất tốt": {
+            "tb_tot": "Con hoàn thành bài rất tốt, trình bày tốt, tuy nhiên vẫn còn một số ý chưa làm được.",
+            "tb_kha_tot": "Con hoàn thành bài rất tốt, con cần trình bày cẩn thận hơn và vẫn còn một số ý chưa làm được.",
+            "tb_kha": "Con hoàn thành bài rất tốt, con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn và vẫn còn một số ý chưa làm được."
+          },
+          "tốt": {
+            "tb_tot": "Con hoàn thành bài tốt, trình bày tốt, tuy nhiên vẫn còn một số ý chưa làm được.",
+            "tb_kha_tot": "Con hoàn thành bài tốt, con cần trình bày cẩn thận hơn và vẫn còn một số ý chưa làm được.",
+            "tb_kha": "Con hoàn thành bài tốt, con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn và vẫn còn một số ý chưa làm được."
+          },
+          "khá tốt": {
+            "tb_tot": "Con hoàn thành bài khá tốt, trình bày tốt, tuy nhiên vẫn còn một số ý chưa làm được.",
+            "tb_kha_tot": "Con hoàn thành bài khá tốt, con cần trình bày cẩn thận hơn và vẫn còn một số ý chưa làm được.",
+            "tb_kha": "Con hoàn thành bài khá tốt, con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn và vẫn còn một số ý chưa làm được."
+          },
+          "khá": {
+            "tb_tot": "Con hoàn thành bài khá, trình bày tốt, tuy nhiên vẫn còn một số ý chưa làm được.",
+            "tb_kha_tot": "Con hoàn thành bài khá, con cần trình bày cẩn thận hơn và vẫn còn một số ý chưa làm được.",
+            "tb_kha": "Con hoàn thành bài khá, con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn và vẫn còn một số ý chưa làm được."
+          },
+          "trung bình": {
+            "tb_tot": "Con trình bày tốt nhưng vẫn còn một số ý BTVN chưa làm được.",
+            "tb_kha_tot": "Con cần trình bày cẩn thận hơn và vẫn còn một số ý BTVN chưa làm được.",
+            "tb_kha": "Con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn và vẫn còn một số ý BTVN chưa làm được."
+          },
+          "yếu": {
+            "tb_tot": "Con trình bày tốt nhưng vẫn còn một số ý BTVN chưa làm được.",
+            "tb_kha_tot": "Con cần trình bày cẩn thận hơn và vẫn còn một số ý BTVN chưa làm được.",
+            "tb_kha": "Con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn và vẫn còn một số ý BTVN chưa làm được."
+          }
+        },
+        "missing_several": {
+          "rất tốt": {
+            "tb_tot": "Con hoàn thành bài rất tốt, trình bày tốt, tuy nhiên vẫn còn thiếu vài ý BTVN.",
+            "tb_kha_tot": "Con hoàn thành bài rất tốt, tuy nhiên con cần trình bày cẩn thận hơn và vẫn còn thiếu vài ý BTVN.",
+            "tb_kha": "Con hoàn thành bài rất tốt, tuy nhiên con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn và vẫn còn thiếu vài ý BTVN."
+          },
+          "tốt": {
+            "tb_tot": "Con hoàn thành bài tốt, trình bày tốt, tuy nhiên vẫn còn thiếu vài ý BTVN.",
+            "tb_kha_tot": "Con hoàn thành bài tốt, tuy nhiên con cần trình bày cẩn thận hơn và vẫn còn thiếu vài ý BTVN.",
+            "tb_kha": "Con hoàn thành bài tốt, tuy nhiên con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn và vẫn còn thiếu vài ý BTVN."
+          },
+          "khá tốt": {
+            "tb_tot": "Con hoàn thành bài khá tốt, trình bày tốt, tuy nhiên vẫn còn thiếu vài ý BTVN.",
+            "tb_kha_tot": "Con hoàn thành bài khá tốt, tuy nhiên con cần trình bày cẩn thận hơn và vẫn còn thiếu vài ý BTVN.",
+            "tb_kha": "Con hoàn thành bài khá tốt, tuy nhiên con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn và vẫn còn thiếu vài ý BTVN."
+          },
+          "khá": {
+            "tb_tot": "Con hoàn thành bài khá, trình bày tốt, tuy nhiên vẫn còn thiếu vài ý BTVN.",
+            "tb_kha_tot": "Con hoàn thành bài khá, tuy nhiên con cần trình bày cẩn thận hơn và vẫn còn thiếu vài ý BTVN.",
+            "tb_kha": "Con hoàn thành bài khá, tuy nhiên con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn và vẫn còn thiếu vài ý BTVN."
+          },
+          "trung bình": {
+            "tb_tot": "Con trình bày tốt nhưng vẫn còn thiếu vài ý BTVN.",
+            "tb_kha_tot": "Con cần trình bày cẩn thận hơn, BTVN con vẫn còn thiếu vài ý.",
+            "tb_kha": "Con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn, BTVN con vẫn còn thiếu vài ý."
+          },
+          "yếu": {
+            "tb_tot": "Con trình bày tốt nhưng vẫn còn thiếu vài ý BTVN.",
+            "tb_kha_tot": "Con cần trình bày cẩn thận hơn, BTVN con vẫn còn thiếu vài ý.",
+            "tb_kha": "Con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn, BTVN con vẫn còn thiếu vài ý."
+          }
+        },
+        "missing_many": {
+          "rất tốt": {
+            "tb_tot": "Các bài đã làm con hoàn thành rất tốt và trình bày tốt, tuy nhiên con còn làm thiếu nhiều BTVN.",
+            "tb_kha_tot": "Các bài đã làm con hoàn thành rất tốt, tuy nhiên con cần trình bày cẩn thận hơn và còn làm thiếu nhiều BTVN.",
+            "tb_kha": "Các bài đã làm con hoàn thành rất tốt, tuy nhiên con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn và còn làm thiếu nhiều BTVN."
+          },
+          "tốt": {
+            "tb_tot": "Các bài đã làm con hoàn thành tốt và trình bày tốt, tuy nhiên con còn làm thiếu nhiều BTVN.",
+            "tb_kha_tot": "Các bài đã làm con hoàn thành tốt, tuy nhiên con cần trình bày cẩn thận hơn và còn làm thiếu nhiều BTVN.",
+            "tb_kha": "Các bài đã làm con hoàn thành tốt, tuy nhiên con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn và còn làm thiếu nhiều BTVN."
+          },
+          "khá tốt": {
+            "tb_tot": "Các bài đã làm con hoàn thành khá tốt và trình bày tốt, tuy nhiên con còn làm thiếu nhiều BTVN.",
+            "tb_kha_tot": "Các bài đã làm con hoàn thành khá tốt, tuy nhiên con cần trình bày cẩn thận hơn và còn làm thiếu nhiều BTVN.",
+            "tb_kha": "Các bài đã làm con hoàn thành khá tốt, tuy nhiên con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn và còn làm thiếu nhiều BTVN."
+          },
+          "khá": {
+            "tb_tot": "Con trình bày tốt nhưng con còn làm thiếu nhiều BTVN.",
+            "tb_kha_tot": "Con cần trình bày cẩn thận hơn, BTVN con còn làm thiếu nhiều.",
+            "tb_kha": "Con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn, BTVN con còn làm thiếu nhiều."
+          },
+          "trung bình": {
+            "tb_tot": "Con trình bày tốt nhưng làm thiếu nhiều BTVN.",
+            "tb_kha_tot": "Con cần trình bày cẩn thận hơn, BTVN con làm thiếu nhiều.",
+            "tb_kha": "Con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn, BTVN con làm thiếu nhiều."
+          },
+          "yếu": {
+            "tb_tot": "Con trình bày tốt nhưng làm thiếu nhiều BTVN, mới làm được ít bài.",
+            "tb_kha_tot": "Con cần trình bày cẩn thận hơn, BTVN con làm thiếu nhiều, mới làm được ít bài.",
+            "tb_kha": "Con trình bày chưa được sạch đẹp, cần chú ý cẩn thận hơn, BTVN con làm thiếu nhiều, mới làm được ít bài."
+          }
+        }
+      },
+      "topic_mastery": {
+        "rất tốt": "Con đã nắm chắc {topic_phrase} và áp dụng rất tốt vào các dạng bài tập.",
+        "tốt": "Con nắm chắc và áp dụng tốt {topic_phrase}.",
+        "khá tốt": "Con nắm được {topic_phrase} và áp dụng khá tốt vào bài tập.",
+        "khá": "Con đã nắm được cơ bản {topic_phrase}.",
+        "trung bình": "Con mới nắm cơ bản {topic_phrase}, chưa áp dụng được vào nhiều dạng bài.",
+        "yếu": "Con chưa nắm vững và chưa áp dụng được {topic_phrase} vào bài tập."
+      },
+      "advice": {
+        "full_correct": {
+          "high": "Con cố gắng duy trì và tiếp tục phát huy.",
+          "other": "Con chú ý đọc kĩ vở ghi của cô và ôn tập thường xuyên để nắm vững các dạng bài."
+        },
+        "missing_only": {
+          "high": "Con nên dành thêm thời gian suy nghĩ và chữa thêm các ý khó chưa làm được.",
+          "mid": "Con chú ý đọc kĩ vở ghi của cô, dành thêm nhiều thời gian làm bài, kiểm tra kĩ và chữa thêm các bài tập chưa làm được.",
+          "low": "Con cần chú ý đọc kĩ lại vở ghi của cô, dành thêm nhiều thời gian làm bài và chữa thêm các bài tập chưa làm được."
+        },
+        "wrong_only": {
+          "one": {
+            "geometry": "Con chú ý đọc kĩ vở ghi của cô, lập luận cẩn thận, kiểm tra kĩ bài làm và nhớ chữa kĩ lại bài sai.",
+            "algebra": "Con chú ý đọc kĩ vở ghi của cô, tính toán cẩn thận, kiểm tra kĩ bài làm và nhớ chữa kĩ lại bài sai."
+          },
+          "few": {
+            "geometry": "Tuy nhiên con còn sai vài ý, con chú ý đọc kĩ vở ghi của cô, lập luận cẩn thận, kiểm tra kĩ bài làm và nhớ chữa kĩ lại bài sai.",
+            "algebra": "Tuy nhiên con còn sai vài ý, con chú ý đọc kĩ vở ghi của cô, tính toán cẩn thận, kiểm tra kĩ bài làm và nhớ chữa kĩ lại bài sai."
+          },
+          "many": {
+            "geometry": "Tuy nhiên con còn sai nhiều ý, con chú ý đọc kĩ vở ghi của cô, lập luận cẩn thận, kiểm tra kĩ bài làm và nhớ chữa kĩ lại bài sai.",
+            "algebra": "Tuy nhiên con còn sai nhiều ý, con chú ý đọc kĩ vở ghi của cô, tính toán cẩn thận, kiểm tra kĩ bài làm và nhớ chữa kĩ lại bài sai."
+          }
+        },
+        "missing_and_wrong": {
+          "one": {
+            "geometry": "Con chú ý đọc kĩ vở ghi của cô, lập luận cẩn thận hơn, dành thêm nhiều thời gian làm bài và nhớ chữa kĩ lại bài sai và bài chưa làm được.",
+            "algebra": "Con chú ý đọc kĩ vở ghi của cô, tính toán cẩn thận hơn, dành thêm nhiều thời gian làm bài và nhớ chữa kĩ lại bài sai và bài chưa làm được."
+          },
+          "few": {
+            "geometry": "Tuy nhiên con còn sai vài ý, con chú ý đọc kĩ vở ghi của cô, lập luận cẩn thận hơn, dành thêm nhiều thời gian làm bài và nhớ chữa kĩ lại bài sai và bài chưa làm được.",
+            "algebra": "Tuy nhiên con còn sai vài ý, con chú ý đọc kĩ vở ghi của cô, tính toán cẩn thận hơn, dành thêm nhiều thời gian làm bài và nhớ chữa kĩ lại bài sai và bài chưa làm được."
+          },
+          "many": {
+            "geometry": "Tuy nhiên con còn sai nhiều ý, con chú ý đọc kĩ vở ghi của cô, lập luận cẩn thận hơn, dành thêm nhiều thời gian làm bài và nhớ chữa kĩ lại bài sai và bài chưa làm được.",
+            "algebra": "Tuy nhiên con còn sai nhiều ý, con chú ý đọc kĩ vở ghi của cô, tính toán cẩn thận hơn, dành thêm nhiều thời gian làm bài và nhớ chữa kĩ lại bài sai và bài chưa làm được."
+          }
+        }
+      }
+    }
+  }
+}

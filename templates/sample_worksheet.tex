@@ -1,0 +1,120 @@
+\documentclass{article}
+\input{../templates/phieu_dap_an_header.tex}
+
+\begin{document}
+
+\MakeWorksheetHeader
+  {ÔN TẬP ĐẠI SỐ \& ĐƯỜNG TRÒN}
+  {Bài 7 đến Bài 9 (bài tập về nhà).}
+  {Toán Cận Chuyên - 9HC3A}
+  {27/11/2026}
+
+% =========================================================================
+% BÀI 7
+% =========================================================================
+\begin{mybox}{Bài 7.}
+Cho hai biểu thức $A = \dfrac{\sqrt{x} + 5}{\sqrt{x} - 2}$ và $B = \dfrac{\sqrt{x}}{\sqrt{x} + 2} + \dfrac{2}{\sqrt{x} - 2} - \dfrac{4\sqrt{x}}{x - 4}$ với $x \ge 0,\ x \neq 4$.
+\begin{enumerate}[label=\alph*), topsep=3pt, itemsep=2pt]
+  \item Tính giá trị của biểu thức $A$ khi $x = 9$.
+  \item Chứng minh rằng $B = \dfrac{\sqrt{x} - 2}{\sqrt{x} + 2}$.
+  \item Đặt $P = A \cdot B$. Tìm tất cả các giá trị nguyên của $x$ để biểu thức $P$ nhận giá trị nguyên.
+\end{enumerate}
+\end{mybox}
+
+\begin{loigiai}
+a).\\
+Thay $x = 9$ (thỏa mãn ĐKXĐ) vào $A$: $A = \dfrac{\sqrt{9} + 5}{\sqrt{9} - 2} = \dfrac{3 + 5}{3 - 2} = 8$.
+
+b).\\
+Với $x \ge 0,\ x \neq 4$:
+\[
+B = \dfrac{\sqrt{x}(\sqrt{x} - 2) + 2(\sqrt{x} + 2) - 4\sqrt{x}}{(\sqrt{x} - 2)(\sqrt{x} + 2)} = \dfrac{x - 4\sqrt{x} + 4}{(\sqrt{x} - 2)(\sqrt{x} + 2)} = \dfrac{(\sqrt{x} - 2)^2}{(\sqrt{x} - 2)(\sqrt{x} + 2)} = \dfrac{\sqrt{x} - 2}{\sqrt{x} + 2}\ \DPCM.
+\]
+
+c).\\
+$P = A \cdot B = \dfrac{\sqrt{x} + 5}{\sqrt{x} - 2} \cdot \dfrac{\sqrt{x} - 2}{\sqrt{x} + 2} = \dfrac{\sqrt{x} + 5}{\sqrt{x} + 2} = 1 + \dfrac{3}{\sqrt{x} + 2}$.\\
+Xét $x \in \mathbb{Z}\ (x \ge 0,\ x \neq 4)$:
+\begin{itemize}[topsep=2pt, itemsep=2pt, leftmargin=18pt]
+  \item $x$ không chính phương $\Suyra \sqrt{x} \notin \mathbb{Q} \Suyra P \notin \mathbb{Z}$ (loại).
+  \item $x$ chính phương $\Suyra \sqrt{x} \in \mathbb{N}$. Để $P \in \mathbb{Z}$ thì $(\sqrt{x} + 2) \in \text{Ư}(3) = \{\pm 1; \pm 3\}$.
+\end{itemize}
+Mà $\sqrt{x} + 2 \ge 2 \Suyra \sqrt{x} + 2 = 3 \Tuongduong x = 1$ (thỏa mãn ĐKXĐ). Vậy $x = 1$.
+\end{loigiai}
+
+% =========================================================================
+% BÀI 8
+% =========================================================================
+\begin{mybox}{Bài 8.}
+Một xưởng may theo kế hoạch phải may xong $360$ bộ quần áo trong một thời gian quy định (mỗi ngày may được số bộ như nhau). Khi thực hiện, nhờ cải tiến kỹ thuật nên mỗi ngày xưởng may thêm được $6$ bộ quần áo so với kế hoạch, vì vậy xưởng hoàn thành kế hoạch sớm hơn $2$ ngày. Hỏi theo kế hoạch, mỗi ngày xưởng phải may bao nhiêu bộ quần áo?
+\end{mybox}
+
+\begin{loigiai}
+Gọi số bộ quần áo mỗi ngày xưởng may theo kế hoạch là $x$ (bộ, $x \in \mathbb{N}^*$).\\
+Thời gian theo kế hoạch là $\dfrac{360}{x}$ (ngày); thời gian thực tế là $\dfrac{360}{x + 6}$ (ngày).\\
+Theo đề bài, ta có phương trình:
+\[
+\dfrac{360}{x} - \dfrac{360}{x + 6} = 2 \Suyra 360(x + 6) - 360x = 2x(x + 6) \Tuongduong x^2 + 6x - 1080 = 0 \Tuongduong (x - 30)(x + 36) = 0.
+\]
+Do $x > 0 \Suyra x = 30$ (thỏa mãn). Vậy theo kế hoạch, mỗi ngày xưởng phải may $30$ bộ quần áo.
+\end{loigiai}
+
+% =========================================================================
+% BÀI 9
+% =========================================================================
+\begin{mybox}{Bài 9.}
+Từ điểm $A$ nằm bên ngoài đường tròn $(O; R)$ ($OA > 2R$) kẻ hai tiếp tuyến $AB, AC$ tới $(O)$ ($B, C$ là các tiếp điểm). Gọi $H = AO \cap BC$. Kẻ đường kính $BD$ của $(O)$, đường thẳng $AD$ cắt $(O)$ tại $E$ khác $D$.
+\begin{enumerate}[label=\alph*), topsep=3pt, itemsep=2pt]
+  \item Chứng minh rằng bốn điểm $A, B, O, C$ cùng nằm trên một đường tròn và $AO \perp BC$ tại $H$.
+  \item Chứng minh rằng $BE \perp AD$ và $AB^2 = AE \cdot AD$.
+  \item Chứng minh rằng $\goc{AHE} = \goc{ADO}$ và $HC$ là tia phân giác của $\goc{DHE}$.
+\end{enumerate}
+\end{mybox}
+
+\begin{loigiai}
+\begin{center}
+\begin{tikzpicture}[scale=1.18, line join=round, line cap=round]
+  \tkzDefPoint(0,0){O}
+  \tkzDefPoint(-5.1,0){A}
+  \tkzDefPoint(2.15,0){Rpt}
+
+  \tkzDefMidPoint(A,O) \tkzGetPoint{M}
+  \tkzInterCC(M,O)(O,Rpt) \tkzGetPoints{B}{C}
+  \tkzInterLL(A,O)(B,C) \tkzGetPoint{H}
+  \tkzDefPointBy[symmetry=center O](B) \tkzGetPoint{D}
+  \tkzDefPointBy[projection=onto A--D](O) \tkzGetPoint{I}
+  \tkzDefPointBy[symmetry=center I](D) \tkzGetPoint{E}
+
+  \tkzDrawCircle[line width=0.65pt, color=AuxBlue](M,O)
+  \tkzDrawCircle[line width=0.85pt, black](O,B)
+  \tkzDrawSegments[line width=0.85pt, black](A,B A,C B,C A,O B,D A,D B,E)
+  \tkzDrawSegments[line width=0.65pt, color=AuxBlue](O,C H,E H,D)
+  \tkzMarkRightAngles[size=0.2, thin](A,B,O A,H,B A,E,B)
+  \tkzDrawPoints[size=2.8, fill=black](A,B,C,O,H,D,E)
+
+  \node[ptlabel] at ($(A)+(180:10.5pt)$) {$A$};
+  \node[ptlabel] at ($(B)+(90:10.5pt)$) {$B$};
+  \node[ptlabel] at ($(C)+(-90:10.5pt)$) {$C$};
+  \node[ptlabel] at ($(O)+(45:10pt)$) {$O$};
+  \node[ptlabel] at ($(H)+(45:9.5pt)$) {$H$};
+  \node[ptlabel] at ($(D)+(-35:10.5pt)$) {$D$};
+  \node[ptlabel] at ($(E)+(235:10.5pt)$) {$E$};
+\end{tikzpicture}
+\end{center}
+
+a).\\
+$AB, AC$ là tiếp tuyến của $(O) \Suyra \goc{ABO} = \goc{ACO} = 90^\circ \Suyra A, B, O, C$ cùng thuộc đường tròn đường kính $AO$ $\DPCM$.\\
+$OB = OC = R,\ AB = AC \Suyra AO$ là trung trực của $BC \Suyra AO \perp BC$ tại $H$ $\DPCM$.
+
+b).\\
+$\goc{BED} = 90^\circ$ (góc nội tiếp chắn nửa đường tròn) $\Suyra BE \perp AD$ tại $E$ $\DPCM$.\\
+$\Delta ABE \dongdang \Delta ADB$ (g.g) (do $\goc{DAB}$ chung, $\goc{AEB} = \goc{ABD} = 90^\circ$) $\Suyra \dfrac{AB}{AD} = \dfrac{AE}{AB} \Suyra AB^2 = AE \cdot AD$ $\DPCM$.
+
+c).\\
+$\Delta ABO$ vuông tại $B$, đường cao $BH \Suyra AB^2 = AH \cdot AO$.\\
+Kết hợp câu b): $AE \cdot AD = AH \cdot AO \Suyra \dfrac{AE}{AO} = \dfrac{AH}{AD}$, mà $\goc{EAH}$ chung $\Suyra \Delta AHE \dongdang \Delta ADO$ (c.g.c) $\Suyra \goc{AHE} = \goc{ADO}$ $\DPCM$.\\
+$\goc{AHE} = \goc{ODE} \Suyra$ tứ giác $DHOE$ nội tiếp $\Suyra \goc{DHO} = \goc{DEO}$.\\
+Mà $\Delta OED$ cân tại $O \Suyra \goc{DEO} = \goc{EDO} = \goc{AHE} \Suyra \goc{DHO} = \goc{AHE}$.\\
+Do $\goc{AHC} = \goc{OHC} = 90^\circ \Suyra \goc{EHC} = 90^\circ - \goc{AHE} = 90^\circ - \goc{DHO} = \goc{DHC} \Suyra HC$ là tia phân giác của $\goc{DHE}$ $\DPCM$.
+\end{loigiai}
+
+\end{document}

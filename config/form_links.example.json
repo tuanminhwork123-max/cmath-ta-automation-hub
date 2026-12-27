@@ -1,0 +1,30 @@
+{
+  "campus": "Thanh Xuân",
+  "campus_code": "TX",
+  "ta_name": "Tên Trợ Giảng",
+  "ta_email": "your-email@gmail.com",
+  "default_mode": "auto_submit",
+  "auto_submit_after_render": true,
+  "grades": {
+    "6": {
+      "label": "Online + Thanh Xuân — Khối 6",
+      "url": "https://forms.gle/YOUR_GRADE6_FORM"
+    },
+    "7": {
+      "label": "Thanh Xuân — Khối 7 + THPT",
+      "url": "https://forms.gle/YOUR_GRADE7_FORM"
+    },
+    "8": {
+      "label": "Thanh Xuân — Khối 8",
+      "url": "https://forms.gle/YOUR_GRADE8_FORM"
+    },
+    "9": {
+      "label": "Thanh Xuân — Khối 9",
+      "url": "https://forms.gle/YOUR_GRADE9_FORM"
+    },
+    "THPT": {
+      "label": "Thanh Xuân — Khối 7 + THPT",
+      "url": "https://forms.gle/YOUR_GRADE7_FORM"
+    }
+  }
+}

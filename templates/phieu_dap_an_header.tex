@@ -1,0 +1,151 @@
+% =========================================================================
+% KHUÔN MẪU PHIẾU ĐÁP ÁN CHUẨN CMATH EDUCATION - CLB TOÁN HỌC MUÔN MÀU
+% Động cơ biên dịch chuẩn Overleaf: pdfLaTeX + vntex + tcolorbox (mybox)
+% =========================================================================
+\usepackage{graphicx} % Required for inserting images
+\graphicspath{{./}{../templates/assets/}}
+\usepackage[left=1.45cm,right=1.45cm,bottom=1.5cm,top=1.1cm]{geometry}
+\usepackage[utf8]{vietnam}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{bigints}
+\usepackage{yhmath}
+\usepackage{background}
+\usepackage[document]{ragged2e}
+\usepackage{mdframed}
+\usepackage{xcolor,soul}
+\usepackage{amsthm}
+\renewcommand{\proofname}{Chứng minh}
+\usepackage{multirow,multicol}
+\usepackage{amsfonts}
+\usepackage{array}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=newest}
+\usepackage{tkz-euclide}
+\usepackage{setspace}
+\usepgfplotslibrary{statistics}
+\usepgfplotslibrary{fillbetween}
+\usetikzlibrary{calc, angles, intersections, quotes, arrows.meta}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{etoolbox}
+\backgroundsetup{contents=\bfseries Câu lạc bộ Toán học Muôn màu, opacity=0.11, scale=4.5, color=blue, angle=50}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins}
+
+\newtcolorbox{mybox}[1]{
+    enhanced,
+    drop fuzzy shadow,
+    colback=gray!8,
+    colframe=black,
+    boxrule=0.5pt,
+    arc=4pt,
+    top=8pt,
+    before skip=11pt,
+    after skip=6pt,
+    title={#1},
+    coltitle=black,
+    fonttitle=\bfseries,
+    attach boxed title to top left={xshift=12pt, yshift=-\tcboxedtitleheight/2},
+    boxed title style={
+        colback=red!15,
+        colframe=black,
+        boxrule=0.5pt,
+        arc=3pt
+    }
+}
+
+% Khung ghi bổ đề
+\newtcolorbox{lembox}{
+    enhanced,
+    drop fuzzy shadow,
+    colback=gray!8,
+    colframe=black,
+    boxrule=0.5pt,
+    arc=4pt
+}
+
+% Bảng màu hình học phẳng (CHỈ DÙNG NÉT LIỀN - TUYỆT ĐỐI CẤM NÉT ĐỨT)
+\definecolor{AuxBlue}{HTML}{2E75B6}
+\definecolor{AuxGreen}{HTML}{1E8449}
+\definecolor{AuxRed}{HTML}{C0392B}
+
+% Giãn dòng & căn lề chuẩn mẫu thật
+\renewcommand{\arraystretch}{1.28}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+\allowdisplaybreaks
+
+% Style nhãn điểm hình học: có lớp nền trắng mỏng chống đè nét tuyệt đối
+\tikzset{
+    ptlabel/.style={
+        font=\sffamily\small,
+        fill=white,
+        fill opacity=0.82,
+        text opacity=1,
+        inner sep=1.1pt,
+        rounded corners=0.8pt
+    }
+}
+
+% Thông tin mặc định trên Header
+\newcommand{\CmathAuthor}{Nguyễn Tuấn Minh}
+
+% Khung Tiêu đề chuẩn CMATH Education của Nguyễn Tuấn Minh
+% Cú pháp: \MakeWorksheetHeader{Tên chủ đề}{Danh sách BTVN}{Tên lớp}{Ngày giao}
+\newcommand{\MakeWorksheetHeader}[4]{%
+  \vspace*{-13pt}\noindent\rule{\textwidth}{0.4pt}\vspace{2pt}\par
+  \noindent{\begin{minipage}{7.5cm}
+    \centering
+    \includegraphics[width=\linewidth]{cmath-logo.png}
+  \end{minipage}\hfill
+  \begin{minipage}{9.6cm}
+    \centering
+    {\bfseries\textit{#1}}\medskip\par
+    \begin{minipage}{6.2cm}
+      \RaggedRight
+      {\textbf{Môn:}} #3\medskip\par
+      {\textbf{Ngày giao:}} #4\medskip\par
+      {\textbf{Trợ giảng:}} \CmathAuthor
+    \end{minipage}
+  \end{minipage}}\vspace{2pt}\par
+  \noindent\rule{\textwidth}{0.4pt}\par
+  \vspace*{-12pt}\noindent\rule{\textwidth}{1pt}\medskip\par
+  \ifstrempty{#2}{}{%
+    \noindent\textbf{Danh sách BTVN:} #2\medskip\par
+  }%
+}
+
+% Tương thích ngược nếu dùng môi trường baide
+\newcounter{baicounter}
+\newenvironment{baide}[1]{%
+  \stepcounter{baicounter}%
+  \needspace{6\baselineskip}%
+  \begin{mybox}{\ifstrempty{#1}{Bài \thebaicounter.}{#1.}}%
+  \RaggedRight
+}{%
+  \end{mybox}%
+}
+
+% Môi trường Lời giải
+\newenvironment{loigiai}{%
+  \par\vspace{2pt}%
+  \noindent{\bfseries Lời giải.}\par\vspace{2pt}%
+}{%
+  \par\vspace{6pt}%
+}
+
+% Macro Toán học đồng bộ 100% ký hiệu CMATH
+\newcommand{\DKXD}{\textbf{ĐKXĐ:\ }}
+\newcommand{\Taco}{\text{Ta có:\ }}
+\newcommand{\Suyra}{\Longrightarrow}
+\newcommand{\Tuongduong}{\Longleftrightarrow}
+\newcommand{\goc}[1]{\widehat{#1}}
+\newcommand{\dongdang}{\sim}
+\newcommand{\cung}[1]{\wideparen{#1}}
+\newcommand{\sdcung}[1]{\text{sđ}\wideparen{#1}}
+\newcommand{\DPCM}{\text{(ĐPCM)}}
+\newcommand{\heva}[1]{\left\{\begin{aligned}#1\end{aligned}\right.}
+\newcommand{\hoac}[1]{\left[\begin{aligned}#1\end{aligned}\right.}

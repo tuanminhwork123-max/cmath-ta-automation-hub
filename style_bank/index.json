@@ -1,0 +1,257 @@
+{
+  "updated_at": "2026-11-28T02:40:51",
+  "total_samples": 21,
+  "samples": [
+    {
+      "id": "buoi_02__dap_an_btvn_lop_9hc3a_20_06_2026",
+      "source_file": "C:\\Users\\TUAN MINH\\.gemini\\antigravity\\scratch\\toan-thcs-pdf\\style_bank\\raw_samples\\Buoi_02__Dap_an_BTVN_lop_9HC3A_20_06_2026.pdf",
+      "extracted_md": "style_bank/extracted_md/buoi_02__dap_an_btvn_lop_9hc3a_20_06_2026.md",
+      "grade": "9",
+      "topics": [
+        "hinh_hoc_tam_giac_tu_giac"
+      ],
+      "char_length": 6841,
+      "updated_at": "2026-11-28T02:40:51"
+    },
+    {
+      "id": "buoi_03__dap_an_btvn_lop_9hc3a_27_06_2026",
+      "source_file": "C:\\Users\\TUAN MINH\\.gemini\\antigravity\\scratch\\toan-thcs-pdf\\style_bank\\raw_samples\\Buoi_03__Dap_an_BTVN_lop_9HC3A_27_06_2026.pdf",
+      "extracted_md": "style_bank/extracted_md/buoi_03__dap_an_btvn_lop_9hc3a_27_06_2026.md",
+      "grade": "9",
+      "topics": [
+        "hinh_hoc_tam_giac_tu_giac"
+      ],
+      "char_length": 6435,
+      "updated_at": "2026-11-28T02:40:51"
+    },
+    {
+      "id": "buoi_04__dap_an_btvn_lop_9hc3a_04_07_2026",
+      "source_file": "C:\\Users\\TUAN MINH\\.gemini\\antigravity\\scratch\\toan-thcs-pdf\\style_bank\\raw_samples\\Buoi_04__Dap_an_BTVN_lop_9HC3A_04_07_2026.pdf",
+      "extracted_md": "style_bank/extracted_md/buoi_04__dap_an_btvn_lop_9hc3a_04_07_2026.md",
+      "grade": "9",
+      "topics": [
+        "hinh_hoc_tam_giac_tu_giac"
+      ],
+      "char_length": 8790,
+      "updated_at": "2026-11-28T02:40:51"
+    },
+    {
+      "id": "buoi_05__dap_an_btvn_lop_9hc3a_11_07_2026",
+      "source_file": "C:\\Users\\TUAN MINH\\.gemini\\antigravity\\scratch\\toan-thcs-pdf\\style_bank\\raw_samples\\Buoi_05__Dap_an_BTVN_lop_9HC3A_11_07_2026.pdf",
+      "extracted_md": "style_bank/extracted_md/buoi_05__dap_an_btvn_lop_9hc3a_11_07_2026.md",
+      "grade": "9",
+      "topics": [
+        "hinh_hoc_tam_giac_tu_giac",
+        "bat_dang_thuc_cuc_tri"
+      ],
+      "char_length": 6445,
+      "updated_at": "2026-11-28T02:40:51"
+    },
+    {
+      "id": "buoi_06__dap_an_btvn_lop_9hc3a_18_07_2026",
+      "source_file": "C:\\Users\\TUAN MINH\\.gemini\\antigravity\\scratch\\toan-thcs-pdf\\style_bank\\raw_samples\\Buoi_06__Dap_an_BTVN_lop_9HC3A_18_07_2026.pdf",
+      "extracted_md": "style_bank/extracted_md/buoi_06__dap_an_btvn_lop_9hc3a_18_07_2026.md",
+      "grade": "9",
+      "topics": [
+        "hinh_hoc_tam_giac_tu_giac",
+        "bat_dang_thuc_cuc_tri"
+      ],
+      "char_length": 11229,
+      "updated_at": "2026-11-28T02:40:51"
+    },
+    {
+      "id": "buoi_07__dap_an_btvn_lop_9hc3a_25_07_2026",
+      "source_file": "C:\\Users\\TUAN MINH\\.gemini\\antigravity\\scratch\\toan-thcs-pdf\\style_bank\\raw_samples\\Buoi_07__Dap_an_BTVN_lop_9HC3A_25_07_2026.pdf",
+      "extracted_md": "style_bank/extracted_md/buoi_07__dap_an_btvn_lop_9hc3a_25_07_2026.md",
+      "grade": "9",
+      "topics": [
+        "ham_so_do_thi",
+        "hinh_hoc_tam_giac_tu_giac",
+        "bat_dang_thuc_cuc_tri"
+      ],
+      "char_length": 8064,
+      "updated_at": "2026-11-28T02:40:51"
+    },
+    {
+      "id": "buoi_08__dap_an_btvn_9hc3a_08_08_2026_p1",
+      "source_file": "C:\\Users\\TUAN MINH\\.gemini\\antigravity\\scratch\\toan-thcs-pdf\\style_bank\\raw_samples\\Buoi_08__Dap_an_BTVN_9HC3A_08_08_2026_p1.pdf",
+      "extracted_md": "style_bank/extracted_md/buoi_08__dap_an_btvn_9hc3a_08_08_2026_p1.md",
+      "grade": "9",
+      "topics": [
+        "tong_hop"
+      ],
+      "char_length": 4150,
+      "updated_at": "2026-11-28T02:40:51"
+    },
+    {
+      "id": "buoi_09__dap_an_btvn_9hc3a_08_08_2026_p2",
+      "source_file": "C:\\Users\\TUAN MINH\\.gemini\\antigravity\\scratch\\toan-thcs-pdf\\style_bank\\raw_samples\\Buoi_09__Dap_an_BTVN_9HC3A_08_08_2026_p2.pdf",
+      "extracted_md": "style_bank/extracted_md/buoi_09__dap_an_btvn_9hc3a_08_08_2026_p2.md",
+      "grade": "9",
+      "topics": [
+        "ham_so_do_thi",
+        "hinh_hoc_tam_giac_tu_giac"
+      ],
+      "char_length": 10688,
+      "updated_at": "2026-11-28T02:40:51"
+    },
+    {
+      "id": "buoi_10__dap_an_btvn_9hc3a_15_08_2026",
+      "source_file": "C:\\Users\\TUAN MINH\\.gemini\\antigravity\\scratch\\toan-thcs-pdf\\style_bank\\raw_samples\\Buoi_10__Dap_an_BTVN_9HC3A_15_08_2026.pdf",
+      "extracted_md": "style_bank/extracted_md/buoi_10__dap_an_btvn_9hc3a_15_08_2026.md",
+      "grade": "9",
+      "topics": [
+        "hinh_hoc_tam_giac_tu_giac"
+      ],
+      "char_length": 11404,
+      "updated_at": "2026-11-28T02:40:51"
+    },
+    {
+      "id": "buoi_11__dap_an_btvn_9hc3a_22_08_2026",
+      "source_file": "C:\\Users\\TUAN MINH\\.gemini\\antigravity\\scratch\\toan-thcs-pdf\\style_bank\\raw_samples\\Buoi_11__Dap_an_BTVN_9HC3A_22_08_2026.pdf",
+      "extracted_md": "style_bank/extracted_md/buoi_11__dap_an_btvn_9hc3a_22_08_2026.md",
+      "grade": "9",
+      "topics": [
+        "hinh_hoc_duong_tron",
+        "hinh_hoc_tam_giac_tu_giac"
+      ],
+      "char_length": 10930,
+      "updated_at": "2026-11-28T02:40:51"
+    },
+    {
+      "id": "buoi_12__dap_an_9hc3a_duong_tron_2",
+      "source_file": "C:\\Users\\TUAN MINH\\.gemini\\antigravity\\scratch\\toan-thcs-pdf\\style_bank\\raw_samples\\Buoi_12__Dap_an_9HC3A_Duong_tron_2.pdf",
+      "extracted_md": "style_bank/extracted_md/buoi_12__dap_an_9hc3a_duong_tron_2.md",
+      "grade": "9",
+      "topics": [
+        "hinh_hoc_duong_tron",
+        "hinh_hoc_tam_giac_tu_giac",
+        "bat_dang_thuc_cuc_tri"
+      ],
+      "char_length": 12243,
+      "updated_at": "2026-11-28T02:40:51"
+    },
+    {
+      "id": "buoi_13__dap_an_9hc3a_duong_tron_3_ngay_13_09_2026",
+      "source_file": "C:\\Users\\TUAN MINH\\.gemini\\antigravity\\scratch\\toan-thcs-pdf\\style_bank\\raw_samples\\Buoi_13__Dap_an_9HC3A_Duong_tron_3_ngay_13_09_2026.pdf",
+      "extracted_md": "style_bank/extracted_md/buoi_13__dap_an_9hc3a_duong_tron_3_ngay_13_09_2026.md",
+      "grade": "9",
+      "topics": [
+        "ham_so_do_thi",
+        "hinh_hoc_duong_tron",
+        "hinh_hoc_tam_giac_tu_giac"
+      ],
+      "char_length": 8471,
+      "updated_at": "2026-11-28T02:40:51"
+    },
+    {
+      "id": "buoi_14__l9hc3a_dap_an_btvn_ngay_19_09_2026",
+      "source_file": "C:\\Users\\TUAN MINH\\.gemini\\antigravity\\scratch\\toan-thcs-pdf\\style_bank\\raw_samples\\Buoi_14__L9HC3A_Dap_an_BTVN_ngay_19_09_2026.pdf",
+      "extracted_md": "style_bank/extracted_md/buoi_14__l9hc3a_dap_an_btvn_ngay_19_09_2026.md",
+      "grade": "9",
+      "topics": [
+        "hinh_hoc_duong_tron",
+        "hinh_hoc_tam_giac_tu_giac"
+      ],
+      "char_length": 11082,
+      "updated_at": "2026-11-28T02:40:51"
+    },
+    {
+      "id": "buoi_15__9hc3a_dap_an_btvn_ngay_26_09_2026",
+      "source_file": "C:\\Users\\TUAN MINH\\.gemini\\antigravity\\scratch\\toan-thcs-pdf\\style_bank\\raw_samples\\Buoi_15__9HC3A_Dap_an_BTVN_ngay_26_09_2026.pdf",
+      "extracted_md": "style_bank/extracted_md/buoi_15__9hc3a_dap_an_btvn_ngay_26_09_2026.md",
+      "grade": "9",
+      "topics": [
+        "hinh_hoc_duong_tron",
+        "hinh_hoc_tam_giac_tu_giac"
+      ],
+      "char_length": 12176,
+      "updated_at": "2026-11-28T02:40:51"
+    },
+    {
+      "id": "buoi_16__dap_an_btvn_9hc3a_ngay_10_10_2026",
+      "source_file": "C:\\Users\\TUAN MINH\\.gemini\\antigravity\\scratch\\toan-thcs-pdf\\style_bank\\raw_samples\\Buoi_16__Dap_an_BTVN_9HC3A_ngay_10_10_2026.pdf",
+      "extracted_md": "style_bank/extracted_md/buoi_16__dap_an_btvn_9hc3a_ngay_10_10_2026.md",
+      "grade": "9",
+      "topics": [
+        "hinh_hoc_duong_tron",
+        "hinh_hoc_tam_giac_tu_giac"
+      ],
+      "char_length": 11182,
+      "updated_at": "2026-11-28T02:40:51"
+    },
+    {
+      "id": "buoi_17__9hc3a_dap_an_btvn_ngay_10_10_2026",
+      "source_file": "C:\\Users\\TUAN MINH\\.gemini\\antigravity\\scratch\\toan-thcs-pdf\\style_bank\\raw_samples\\Buoi_17__9HC3A_Dap_an_BTVN_ngay_10_10_2026.pdf",
+      "extracted_md": "style_bank/extracted_md/buoi_17__9hc3a_dap_an_btvn_ngay_10_10_2026.md",
+      "grade": "9",
+      "topics": [
+        "hinh_hoc_duong_tron",
+        "hinh_hoc_tam_giac_tu_giac"
+      ],
+      "char_length": 8603,
+      "updated_at": "2026-11-28T02:40:51"
+    },
+    {
+      "id": "buoi_18__9hc3a_dap_an_btvn_17_10_2026",
+      "source_file": "C:\\Users\\TUAN MINH\\.gemini\\antigravity\\scratch\\toan-thcs-pdf\\style_bank\\raw_samples\\Buoi_18__9HC3A_Dap_an_BTVN_17_10_2026.pdf",
+      "extracted_md": "style_bank/extracted_md/buoi_18__9hc3a_dap_an_btvn_17_10_2026.md",
+      "grade": "9",
+      "topics": [
+        "hinh_hoc_duong_tron",
+        "hinh_hoc_tam_giac_tu_giac"
+      ],
+      "char_length": 14916,
+      "updated_at": "2026-11-28T02:40:51"
+    },
+    {
+      "id": "buoi_19__9hc3a_dap_an_btvn_ngay_24_10_2026",
+      "source_file": "C:\\Users\\TUAN MINH\\.gemini\\antigravity\\scratch\\toan-thcs-pdf\\style_bank\\raw_samples\\Buoi_19__9HC3A_Dap_an_BTVN_ngay_24_10_2026.pdf",
+      "extracted_md": "style_bank/extracted_md/buoi_19__9hc3a_dap_an_btvn_ngay_24_10_2026.md",
+      "grade": "9",
+      "topics": [
+        "hinh_hoc_duong_tron",
+        "hinh_hoc_tam_giac_tu_giac",
+        "bat_dang_thuc_cuc_tri"
+      ],
+      "char_length": 10561,
+      "updated_at": "2026-11-28T02:40:51"
+    },
+    {
+      "id": "buoi_20__9hc3a_dap_an_btvn_ngay_31_10_2026",
+      "source_file": "C:\\Users\\TUAN MINH\\.gemini\\antigravity\\scratch\\toan-thcs-pdf\\style_bank\\raw_samples\\Buoi_20__9HC3A_Dap_an_BTVN_ngay_31_10_2026.pdf",
+      "extracted_md": "style_bank/extracted_md/buoi_20__9hc3a_dap_an_btvn_ngay_31_10_2026.md",
+      "grade": "9",
+      "topics": [
+        "hinh_hoc_duong_tron",
+        "hinh_hoc_tam_giac_tu_giac"
+      ],
+      "char_length": 9346,
+      "updated_at": "2026-11-28T02:40:51"
+    },
+    {
+      "id": "buoi_21__9hc3a_dap_an_btvn_buoi_07_11_2026",
+      "source_file": "C:\\Users\\TUAN MINH\\.gemini\\antigravity\\scratch\\toan-thcs-pdf\\style_bank\\raw_samples\\Buoi_21__9HC3A_Dap_an_BTVN_buoi_07_11_2026.pdf",
+      "extracted_md": "style_bank/extracted_md/buoi_21__9hc3a_dap_an_btvn_buoi_07_11_2026.md",
+      "grade": "9",
+      "topics": [
+        "hinh_hoc_duong_tron",
+        "hinh_hoc_tam_giac_tu_giac"
+      ],
+      "char_length": 11516,
+      "updated_at": "2026-11-28T02:40:51"
+    },
+    {
+      "id": "buoi_22__9hc3a_dap_an_btvn_buoi_14_11_2026",
+      "source_file": "C:\\Users\\TUAN MINH\\.gemini\\antigravity\\scratch\\toan-thcs-pdf\\style_bank\\raw_samples\\Buoi_22__9HC3A_Dap_an_BTVN_buoi_14_11_2026.pdf",
+      "extracted_md": "style_bank/extracted_md/buoi_22__9hc3a_dap_an_btvn_buoi_14_11_2026.md",
+      "grade": "9",
+      "topics": [
+        "hinh_hoc_duong_tron",
+        "hinh_hoc_tam_giac_tu_giac"
+      ],
+      "char_length": 11289,
+      "updated_at": "2026-11-28T02:40:51"
+    }
+  ]
+}
