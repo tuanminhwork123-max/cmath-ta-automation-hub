@@ -37,10 +37,23 @@ from latex_compiler import compile_tex  # noqa: E402
 ALLOWED_MODELS = [
     "gemini-4-neon",
     "gemini-4-hydrogen",
+    "gemini-4-hydrogen-high",
     "gemini-4-argon",
     "gemini-4-carbon",
     "gemini-3.5-flash-lite",
 ]
+
+
+def resolve_antigravity_model(model: str) -> tuple[str, str]:
+    """Ánh xạ lựa chọn UI sang (tên model Antigravity ưu tiên, tier dự phòng nếu cần)."""
+    low = (model or "").strip().lower()
+    if low == "gemini-4-hydrogen-high":
+        return ("Gemini Hydrogen (High)", "flash")
+    if "hydrogen" in low or "flash" in low:
+        return ("Gemini Hydrogen (Medium)", "flash")
+    if "carbon" in low:
+        return ("Gemini Carbon (Medium)", "pro")
+    return ("Gemini Neon (Medium)", "pro")
 
 BRIDGE_PATH = PROJECT_ROOT / "config" / "antigravity_bridge.json"
 SOLVE_INPUTS_DIR = PROJECT_ROOT / "output" / "solve_inputs"
@@ -162,8 +175,8 @@ def solve_via_antigravity(
             except Exception:
                 pass
 
-    model_low = (model or "").lower()
-    agy_model = "flash" if ("hydrogen" in model_low or "flash" in model_low) else "pro"
+    preferred_model, fallback_tier = resolve_antigravity_model(model)
+    agy_model = preferred_model
     today_vn = datetime.now().strftime("%d/%m/%Y")
 
     file_lines = "\n".join(f"- `{p.resolve()}`" for p in staged_files) if staged_files else "- (Không có file đính kèm, đề nằm ở phần văn bản bên dưới)"
@@ -208,6 +221,11 @@ THÔNG TIN HEADER & GHI CHÚ ĐỀ BÀI (ngày mặc định nếu không ghi r�
     notify(f"Đang gửi đề sang Antigravity ({agy_model}) — không cần GEMINI_API_KEY...")
     create_url = f"http://{bridge['ls_address']}/product.v1.ConversationService/CreateConversation"
     resp = requests.post(create_url, headers=_ag_headers(bridge["csrf_token"]), json=payload, timeout=30)
+    if resp.status_code != 200 and preferred_model != fallback_tier:
+        agy_model = fallback_tier
+        payload["model"] = fallback_tier
+        notify(f"Đang thử lại Antigravity với tier {fallback_tier}...")
+        resp = requests.post(create_url, headers=_ag_headers(bridge["csrf_token"]), json=payload, timeout=30)
     if resp.status_code != 200:
         return {
             "success": False,
@@ -560,6 +578,8 @@ def solve_to_pdf(
 
     if model not in ALLOWED_MODELS:
         model = "gemini-4-neon"
+    if model == "gemini-4-hydrogen-high":
+        model = "gemini-4-hydrogen"
 
     def notify(msg: str) -> None:
         if on_status:

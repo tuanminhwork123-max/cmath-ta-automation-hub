@@ -62,6 +62,7 @@ from form_submitter import (  # noqa: E402
     record_form_submission,
     load_form_submissions,
 )
+from gemini_solver import resolve_antigravity_model  # noqa: E402
 from ta_hub_app import OUTPUT_DIR, build_server, normalize_class_entry, resolve_default_form_url  # noqa: E402
 
 
@@ -451,6 +452,10 @@ def test_http_server_endpoints() -> None:
         assert 'id="svAutoSubmitForm"' in html and 'id="clAutoSubmitForm"' in html
         assert 'id="btnSubmitFormFromDrive"' in html and 'id="sidebarDeadlinesWrap"' in html
         assert 'id="flUrl6"' in html and 'id="flUrl9"' in html
+        assert 'value="gemini-4-hydrogen"' in html and 'value="gemini-4-hydrogen-high"' in html and "Hydrogen" in html
+        assert resolve_antigravity_model("gemini-4-hydrogen") == ("Gemini Hydrogen (Medium)", "flash")
+        assert resolve_antigravity_model("gemini-4-hydrogen-high") == ("Gemini Hydrogen (High)", "flash")
+        assert resolve_antigravity_model("gemini-4-neon") == ("Gemini Neon (Medium)", "pro")
         r_logo = requests.get(f"{base}/assets/cmath-logo.png", timeout=10)
         assert r_logo.status_code == 200 and "image/png" in r_logo.headers.get("Content-Type", "")
 
