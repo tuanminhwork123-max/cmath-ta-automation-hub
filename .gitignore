@@ -12,5 +12,6 @@ output/*
 graphify-out/
 .antigravitycli/
 tasks/
+dist/
 __pycache__/
 *.pyc
