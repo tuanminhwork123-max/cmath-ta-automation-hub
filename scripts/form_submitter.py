@@ -263,7 +263,8 @@ def compute_class_deadlines(
             (
                 s
                 for s in subs
-                if s.get("status") == "submitted"
+                if s.get("success", True) is True
+                and s.get("status") == "submitted"
                 and (
                     s.get("class_id") == cid
                     or normalize_short_class_code(str(s.get("class_code", ""))) == code
@@ -525,12 +526,36 @@ def _launch_persistent_context(playwright_obj: Any, headless: bool = True) -> An
     raise RuntimeError(f"Không thể khởi chạy trình duyệt Playwright: {last_err}")
 
 
+def _safe_page_evaluate(page: Any, script: str, default: Any = None, retries: int = 3, delay_ms: int = 400) -> Any:
+    """Chạy page.evaluate an toàn khi trình duyệt đang chuyển trang (Execution context was destroyed)."""
+    for attempt in range(retries):
+        try:
+            return page.evaluate(script)
+        except Exception as exc:
+            msg = str(exc).lower()
+            if "execution context was destroyed" in msg or "cannot find context" in msg:
+                if attempt + 1 < retries:
+                    try:
+                        page.wait_for_load_state("domcontentloaded", timeout=5000)
+                    except Exception:
+                        pass
+                    try:
+                        page.wait_for_timeout(delay_ms)
+                    except Exception:
+                        pass
+                    continue
+                return default
+            raise
+    return default
+
+
 def _extract_auth_and_account(page: Any) -> tuple[bool, str]:
     """Kiểm tra trang hiện tại đã đăng nhập vào Google Form hay đang yêu cầu Sign-in."""
     url = str(page.url or "")
     if "accounts.google.com" in url:
         return False, ""
-    info = page.evaluate(
+    info = _safe_page_evaluate(
+        page,
         """() => {
             const bodyText = (document.body && document.body.innerText) ? document.body.innerText : '';
             const signInNeeded =
@@ -542,8 +567,10 @@ def _extract_auth_and_account(page: Any) -> tuple[bool, str]:
             const m = bodyText.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}/);
             if (m) email = m[0];
             return { signInNeeded, itemCount, email };
-        }"""
+        }""",
+        default={"signInNeeded": False, "itemCount": 0, "email": ""},
     )
+    url = str(page.url or "")
     if "docs.google.com/forms" in url and int(info.get("itemCount") or 0) > 0 and not bool(info.get("signInNeeded")):
         return True, str(info.get("email") or "")
     return False, ""
@@ -985,19 +1012,30 @@ def _fill_and_verify_action(page: Any, item: Any, action: dict[str, Any]) -> dic
 
 def _collect_visible_form_alerts(page: Any) -> list[str]:
     """Đọc các thông báo lỗi validation (div[role="alert"]) đang hiện trên Google Form."""
-    return page.evaluate(
+    res = _safe_page_evaluate(
+        page,
         """() => Array.from(document.querySelectorAll('div[role="alert"]'))
             .filter(el => el.offsetParent !== null && (el.innerText || '').trim().length > 0)
-            .map(el => el.innerText.trim())"""
+            .map(el => el.innerText.trim())""",
+        default=[],
     )
+    return res if isinstance(res, list) else []
 
 
 def _is_form_submitted_page(page: Any) -> bool:
     """Kiểm tra Google Form đã chuyển sang màn hình xác nhận gửi thành công chưa."""
-    url = str(page.url or "")
-    if "formResponse" in url:
+    if "formResponse" in str(page.url or ""):
         return True
-    txt = page.evaluate("() => (document.body && document.body.innerText) ? document.body.innerText : ''")
+    txt = str(
+        _safe_page_evaluate(
+            page,
+            "() => (document.body && document.body.innerText) ? document.body.innerText : ''",
+            default="",
+        )
+        or ""
+    )
+    if "formResponse" in str(page.url or ""):
+        return True
     markers = (
         "Your response has been recorded",
         "Câu trả lời của bạn đã được ghi lại",

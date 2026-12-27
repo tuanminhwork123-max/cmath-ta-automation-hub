@@ -7,8 +7,10 @@ tiện ích ghép PDF (Phiếu bài + Vở ghi) và sinh mẫu tin nhắn Zalo g
 
 from __future__ import annotations
 
+from datetime import date, timedelta
 import re
 from pathlib import Path
+from typing import Any
 
 import pymupdf as fitz
 
@@ -154,3 +156,132 @@ def build_zalo_message(session_date: str, prev_homework_date: str = "", include_
     if include_cutoff and prev_homework_date:
         msg += "\nDo đã gửi đáp án BTVN lên nhóm lớp nên em xin phép không nhận thêm bài nộp muộn nữa ạ."
     return msg
+
+
+def _parse_iso_date_obj(date_str: str) -> date | None:
+    try:
+        dd, mm, yyyy = parse_vn_date(date_str)
+        return date(int(yyyy), int(mm), int(dd))
+    except Exception:
+        return None
+
+
+def shift_date_to_class_weekday(base_date_iso: str, schedule_str: str) -> str:
+    """Điều chỉnh ngày giao trong cùng tuần dạy (±3 ngày) theo thứ của lớp (Thứ 7 <-> Chủ Nhật)."""
+    base_dt = _parse_iso_date_obj(base_date_iso)
+    if base_dt is None:
+        return base_date_iso
+    s = str(schedule_str or "").lower()
+    target_wd: int | None = None
+    if "chủ nhật" in s or "chu nhat" in s or re.search(r"\bcn\b", s):
+        target_wd = 6
+    else:
+        m = re.search(r"(?:thứ|thu|t)\s*([2-7])\b", s)
+        if m:
+            target_wd = int(m.group(1)) - 2
+    if target_wd is None:
+        return base_dt.isoformat()
+    delta = (target_wd - base_dt.weekday() + 3) % 7 - 3
+    return (base_dt + timedelta(days=delta)).isoformat()
+
+
+def _extract_first_page_text(file_path: Path | None) -> str:
+    if file_path is None or not file_path.exists():
+        return ""
+    ext = file_path.suffix.lower()
+    try:
+        if ext == ".pdf":
+            with fitz.open(str(file_path)) as doc:
+                if len(doc) > 0:
+                    return doc[0].get_text("text") or ""
+        elif ext in {".docx"}:
+            import docx  # type: ignore
+
+            d = docx.Document(str(file_path))
+            parts = [p.text.strip() for p in d.paragraphs[:20] if p.text.strip()]
+            return "\n".join(parts)
+        elif ext in {".tex", ".txt"}:
+            return file_path.read_text(encoding="utf-8", errors="replace")[:3000]
+    except Exception:
+        pass
+    return ""
+
+
+def _find_date_in_text(text: str) -> str:
+    for pat, is_iso in (
+        (r"(?<!\d)(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?!\d)", True),
+        (r"(?<!\d)(\d{1,2})[/\-._](\d{1,2})[/\-._](\d{2,4})(?!\d)", False),
+    ):
+        for m in re.finditer(pat, text):
+            g1, g2, g3 = m.group(1), m.group(2), m.group(3)
+            yyyy, mm, dd = (int(g1), int(g2), int(g3)) if is_iso else (int("20" + g3 if len(g3) == 2 else g3), int(g2), int(g1))
+            if 2020 <= yyyy <= 2099 and 1 <= mm <= 12 and 1 <= dd <= 31:
+                try:
+                    return date(yyyy, mm, dd).isoformat()
+                except ValueError:
+                    continue
+    return ""
+
+
+def extract_worksheet_metadata(
+    file_path: Path | None,
+    original_filename: str = "",
+    classes: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """
+    Trích xuất tự động class_id, assigned_date (YYYY-MM-DD), review_date (+7 ngày),
+    buoi_num và topic_title từ tên file gốc + trang đầu phiếu bài tập (PDF/DOCX/TEX).
+    """
+    fname = original_filename or (file_path.name if file_path else "")
+    stem = Path(fname).stem
+    first_page = _extract_first_page_text(file_path)
+    combined = f"{stem}\n{first_page}"
+
+    matched_cls: dict[str, Any] | None = None
+    if classes:
+        ordered = sorted(classes, key=lambda c: len(str(c.get("code") or "")), reverse=True)
+        for source_text in (stem, first_page):
+            for c in ordered:
+                code = str(c.get("code") or "").strip()
+                if code and re.search(rf"(?<![A-Za-z0-9]){re.escape(code)}(?![A-Za-z0-9])", source_text, re.I):
+                    matched_cls = c
+                    break
+            if matched_cls:
+                break
+
+    assigned_iso = _find_date_in_text(stem) or _find_date_in_text(first_page)
+    review_iso = ""
+    if assigned_iso:
+        dt = _parse_iso_date_obj(assigned_iso)
+        if dt:
+            review_iso = (dt + timedelta(days=7)).isoformat()
+
+    m_buoi = re.search(r"buổi\s*(\d+)", combined, re.I)
+    buoi_num = m_buoi.group(1) if m_buoi else ""
+
+    # Rút trích tên chuyên đề từ tên file (ưu tiên cao nhất vì chuẩn CMATH thường ghi trong tên file)
+    topic = re.sub(r"\[[^\]]*\]", " ", stem)
+    if matched_cls and matched_cls.get("code"):
+        topic = re.sub(rf"(?<![A-Za-z0-9]){re.escape(str(matched_cls['code']))}(?![A-Za-z0-9])", " ", topic, flags=re.I)
+    topic = re.sub(r"\bbuổi\s*\d+\b", " ", topic, flags=re.I)
+    topic = re.sub(r"\b(?:đáp án|dap an|bài tập về nhà|bai tap ve nha|btvn|vở ghi|vo ghi|phiếu|phieu)\b", " ", topic, flags=re.I)
+    topic = re.sub(r"(?<!\d)(?:\d{4}[-/]\d{1,2}[-/]\d{1,2}|\d{1,2}[/\-._]\d{1,2}[/\-._]\d{2,4})(?!\d)", " ", topic)
+    topic = re.sub(r"\bngày\b", " ", topic, flags=re.I)
+    topic = re.sub(r"[|_]+", " ", topic)
+    topic = re.sub(r"\s*-\s*", " - ", topic)
+    topic = re.sub(r"^[\s\-.,:]+|[\s\-.,:]+$", "", topic)
+    topic = re.sub(r"\s{2,}", " ", topic).strip()
+
+    official_name = ""
+    if matched_cls and assigned_iso:
+        official_name = build_answer_filename(str(matched_cls.get("prefix") or matched_cls.get("code")), assigned_iso)
+
+    return {
+        "class_id": matched_cls["id"] if matched_cls else "",
+        "class_code": matched_cls.get("code", "") if matched_cls else "",
+        "assigned_date": assigned_iso,
+        "review_date": review_iso,
+        "buoi_num": buoi_num,
+        "topic_title": topic,
+        "official_pdf_name": official_name,
+    }

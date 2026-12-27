@@ -160,8 +160,10 @@ def clone_tex_for_classes(
                 raw_pdf = Path(comp["pdf_path"])
                 final_pdf = dest_dir / official_pdf_name
                 try:
-                    shutil.copy2(raw_pdf, final_pdf)
-                    item["pdf_path"] = str(final_pdf)
+                    if raw_pdf.resolve() != final_pdf.resolve():
+                        shutil.copy2(raw_pdf, final_pdf)
+                        raw_pdf.unlink(missing_ok=True)
+                    item["pdf_path"] = str(final_pdf.resolve())
                 except OSError:
                     item["pdf_path"] = str(raw_pdf)
                 item["page_count"] = comp.get("page_count", 0)

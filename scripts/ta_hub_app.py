@@ -22,6 +22,7 @@ import threading
 import time
 import urllib.parse
 import webbrowser
+from datetime import datetime, timedelta
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -31,6 +32,13 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT / "scripts"))
 
 from answer_cloner import clone_tex_for_classes  # noqa: E402
+from cleanup_scheduler import (  # noqa: E402
+    get_cleanup_status,
+    install_windows_task,
+    register_drive_published_files,
+    run_scheduled_cleanup,
+    uninstall_windows_task,
+)
 from cmath_naming import (  # noqa: E402
     build_answer_filename,
     build_notes_filename,
@@ -38,10 +46,12 @@ from cmath_naming import (  # noqa: E402
     build_worksheet_filename,
     build_zalo_message,
     extract_drive_id,
+    extract_worksheet_metadata,
     format_date_slash,
     merge_pdfs,
     sanitize_drive_name,
     sanitize_local_filename,
+    shift_date_to_class_weekday,
     suggest_next_buoi,
 )
 from comment_engine import (  # noqa: E402
@@ -173,11 +183,33 @@ def normalize_class_entry(raw: dict[str, Any]) -> dict[str, Any]:
 
 
 class TAHubState:
-    def __init__(self, port: int = 8568) -> None:
+    def __init__(self, port: int = 8568, start_cleanup_daemon: bool = True) -> None:
         self.google = GoogleWorkspaceClient(port=port)
         self.grid_cache: dict[str, list[list[str]]] = {}
         self.browser_lock = threading.Lock()
+        self.session_form_submissions: list[dict[str, Any]] = []
         sync_antigravity_bridge_from_env()
+        try:
+            run_scheduled_cleanup()
+        except Exception:
+            pass
+        if start_cleanup_daemon:
+            def _periodic_cleanup() -> None:
+                while True:
+                    time.sleep(6 * 3600)
+                    try:
+                        run_scheduled_cleanup()
+                    except Exception:
+                        pass
+
+            threading.Thread(target=_periodic_cleanup, daemon=True).start()
+
+    def record_session_submission(self, entry: dict[str, Any]) -> dict[str, Any]:
+        rec = dict(entry)
+        rec.setdefault("submitted_at", datetime.now().isoformat(timespec="seconds"))
+        self.session_form_submissions.insert(0, rec)
+        self.session_form_submissions = self.session_form_submissions[:100]
+        return rec
 
     def get_class(self, class_id: str) -> dict[str, Any]:
         for c in load_classes():
@@ -255,7 +287,7 @@ def create_handler_class(state: TAHubState) -> type[BaseHTTPRequestHandler]:
                 tex_files = sorted(OUTPUT_DIR.glob("*.tex"), key=lambda p: p.stat().st_mtime, reverse=True)
                 pdf_files = sorted(OUTPUT_DIR.glob("*.pdf"), key=lambda p: p.stat().st_mtime, reverse=True)
                 classes_list = load_classes()
-                subs_list = load_form_submissions()
+                persisted_subs = load_form_submissions()
                 self._send_json(
                     {
                         "success": True,
@@ -265,16 +297,21 @@ def create_handler_class(state: TAHubState) -> type[BaseHTTPRequestHandler]:
                         "has_gemini_key": bool(os.environ.get("GEMINI_API_KEY")),
                         "antigravity_available": is_antigravity_available(),
                         "form_links": load_form_links(),
-                        "form_submissions": subs_list[:30],
-                        "form_deadlines": compute_class_deadlines(classes_list, subs_list),
+                        "form_submissions": state.session_form_submissions[:50],
+                        "form_deadlines": compute_class_deadlines(classes_list, persisted_subs),
                         "form_profile_ready": CHROME_PROFILE_DIR.exists(),
                         "form_schemas_ready": bool(load_form_schemas().get("forms")),
+                        "cleanup_status": get_cleanup_status(),
                         "output_files": {
                             "tex": [{"name": p.name, "path": str(p.resolve())} for p in tex_files[:40]],
                             "pdf": [{"name": p.name, "path": str(p.resolve())} for p in pdf_files[:40]],
                         },
                     }
                 )
+                return
+
+            if parsed.path == "/api/cleanup/status":
+                self._send_json(get_cleanup_status())
                 return
 
             if parsed.path == "/api/form/links":
@@ -289,12 +326,12 @@ def create_handler_class(state: TAHubState) -> type[BaseHTTPRequestHandler]:
 
             if parsed.path == "/api/form/history":
                 classes_list = load_classes()
-                subs_list = load_form_submissions()
+                persisted_subs = load_form_submissions()
                 self._send_json(
                     {
                         "success": True,
-                        "submissions": subs_list[:50],
-                        "deadlines": compute_class_deadlines(classes_list, subs_list),
+                        "submissions": state.session_form_submissions[:50],
+                        "deadlines": compute_class_deadlines(classes_list, persisted_subs),
                     }
                 )
                 return
@@ -336,13 +373,29 @@ def create_handler_class(state: TAHubState) -> type[BaseHTTPRequestHandler]:
                     self._send_json({"success": False, "error": "File .tex không hợp lệ."}, status=400)
                     return
                 tex_content = req_p.read_text(encoding="utf-8", errors="replace")
+                parsed_hdr = extract_header_from_tex(tex_content)
                 pdf_guess = req_p.with_suffix(".pdf")
+                if not pdf_guess.exists() and parsed_hdr.get("assigned_date_iso"):
+                    for c in load_classes():
+                        code = str(c.get("code") or "")
+                        if code and code.lower() in str(parsed_hdr.get("subject_line", "")).lower():
+                            cand = OUTPUT_DIR / build_answer_filename(c["prefix"], parsed_hdr["assigned_date_iso"])
+                            if cand.exists():
+                                pdf_guess = cand
+                                break
+                suggested_dates: dict[str, str] = {}
+                if parsed_hdr.get("assigned_date_iso"):
+                    for c in load_classes():
+                        suggested_dates[c["id"]] = shift_date_to_class_weekday(
+                            parsed_hdr["assigned_date_iso"], str(c.get("schedule") or "")
+                        )
                 self._send_json(
                     {
                         "success": True,
                         "path": str(req_p.resolve()),
                         "content": tex_content,
-                        "parsed_header": extract_header_from_tex(tex_content),
+                        "parsed_header": parsed_hdr,
+                        "suggested_dates": suggested_dates,
                         "pdf_path": str(pdf_guess.resolve()) if pdf_guess.exists() else "",
                     }
                 )
@@ -528,6 +581,19 @@ def create_handler_class(state: TAHubState) -> type[BaseHTTPRequestHandler]:
                     self._send_json({"success": True, "result": result})
                     return
 
+                if path == "/api/solve/parse_file":
+                    fname = sanitize_local_filename(Path(str(body.get("name", "upload.bin"))).name)
+                    b64 = str(body.get("b64", "")).strip()
+                    if not b64:
+                        self._send_json({"success": False, "error": "Thiếu dữ liệu file."}, status=400)
+                        return
+                    with tempfile.TemporaryDirectory() as td:
+                        tmp_fp = Path(td) / fname
+                        tmp_fp.write_bytes(base64.b64decode(b64))
+                        meta = extract_worksheet_metadata(tmp_fp, fname, load_classes())
+                    self._send_json({"success": True, **meta})
+                    return
+
                 if path == "/api/solve":
                     upload_dir = OUTPUT_DIR / "solve_inputs" / f"upload_{int(time.time() * 1000)}"
                     upload_dir.mkdir(parents=True, exist_ok=True)
@@ -538,11 +604,17 @@ def create_handler_class(state: TAHubState) -> type[BaseHTTPRequestHandler]:
                         fp.write_bytes(base64.b64decode(fitem["b64"]))
                         saved_files.append(fp)
 
-                    class_id = str(body.get("class_id", "")).strip()
+                    classes_all = load_classes()
+                    file_meta = (
+                        extract_worksheet_metadata(saved_files[0], saved_files[0].name, classes_all)
+                        if saved_files
+                        else {}
+                    )
+                    class_id = str(body.get("class_id", "")).strip() or str(file_meta.get("class_id", ""))
                     cls = state.get_class(class_id) if class_id else None
                     grade = str(cls["grade"]) if cls else str(body.get("grade", "9"))
-                    assigned_date_raw = str(body.get("assigned_date", "")).strip()
-                    topic_title = str(body.get("topic_title", "")).strip()
+                    assigned_date_raw = str(body.get("assigned_date", "")).strip() or str(file_meta.get("assigned_date", ""))
+                    topic_title = str(body.get("topic_title", "")).strip() or str(file_meta.get("topic_title", ""))
                     btvn_list = str(body.get("btvn_list", "")).strip()
                     problem_text = str(body.get("problem_text", "")).strip()
 
@@ -572,12 +644,29 @@ def create_handler_class(state: TAHubState) -> type[BaseHTTPRequestHandler]:
                         vision_check=bool(body.get("vision_check", True)),
                     )
                     if res.get("success") and res.get("tex_path"):
-                        res["tex_content"] = Path(res["tex_path"]).read_text(encoding="utf-8", errors="replace")
-                        if cls and assigned_date_raw and res.get("pdf_path"):
-                            official_name = build_answer_filename(cls["prefix"], assigned_date_raw)
-                            official_pdf = OUTPUT_DIR / official_name
+                        tex_content = Path(res["tex_path"]).read_text(encoding="utf-8", errors="replace")
+                        res["tex_content"] = tex_content
+                        tex_hdr = extract_header_from_tex(tex_content)
+                        resolved_assigned = assigned_date_raw or str(tex_hdr.get("assigned_date_iso") or "")
+                        resolved_topic = topic_title or str(tex_hdr.get("topic_title") or "")
+                        resolved_review = ""
+                        if resolved_assigned:
                             try:
-                                shutil.copy2(Path(res["pdf_path"]), official_pdf)
+                                resolved_review = (datetime.fromisoformat(normalize_short_date := resolved_assigned if "-" in resolved_assigned else "-".join(reversed(resolved_assigned.split("/")))) + timedelta(days=7)).date().isoformat()
+                            except Exception:
+                                resolved_review = ""
+                        res["resolved_assigned_date"] = resolved_assigned
+                        res["resolved_review_date"] = resolved_review
+                        res["resolved_topic_title"] = resolved_topic
+
+                        if cls and resolved_assigned and res.get("pdf_path"):
+                            official_name = build_answer_filename(cls["prefix"], resolved_assigned)
+                            official_pdf = OUTPUT_DIR / official_name
+                            raw_pdf = Path(res["pdf_path"])
+                            try:
+                                if raw_pdf.resolve() != official_pdf.resolve():
+                                    shutil.copy2(raw_pdf, official_pdf)
+                                    raw_pdf.unlink(missing_ok=True)
                                 res["official_pdf_name"] = official_name
                                 res["pdf_path"] = str(official_pdf.resolve())
                             except OSError:
@@ -590,8 +679,24 @@ def create_handler_class(state: TAHubState) -> type[BaseHTTPRequestHandler]:
                     if not self._is_under_output(tex_p):
                         self._send_json({"success": False, "error": "Đường dẫn .tex không hợp lệ."}, status=400)
                         return
-                    tex_p.write_text(str(body.get("tex_content", "")), encoding="utf-8")
-                    self._send_json(compile_tex(tex_p))
+                    tex_content = str(body.get("tex_content", ""))
+                    tex_p.write_text(tex_content, encoding="utf-8")
+                    comp = compile_tex(tex_p)
+                    if comp.get("success") and comp.get("pdf_path"):
+                        hdr = extract_header_from_tex(tex_content)
+                        if hdr.get("assigned_date_iso"):
+                            for c in load_classes():
+                                if c.get("code") and c["code"].lower() in str(hdr.get("subject_line", "")).lower():
+                                    official_name = build_answer_filename(c["prefix"], hdr["assigned_date_iso"])
+                                    official_pdf = OUTPUT_DIR / official_name
+                                    raw_pdf = Path(comp["pdf_path"])
+                                    if raw_pdf.resolve() != official_pdf.resolve():
+                                        shutil.copy2(raw_pdf, official_pdf)
+                                        raw_pdf.unlink(missing_ok=True)
+                                    comp["pdf_path"] = str(official_pdf.resolve())
+                                    comp["official_pdf_name"] = official_name
+                                    break
+                    self._send_json(comp)
                     return
 
                 if path == "/api/clone_answers":
@@ -659,6 +764,7 @@ def create_handler_class(state: TAHubState) -> type[BaseHTTPRequestHandler]:
                     target_folder_id = folder_info["id"]
 
                     uploaded: list[dict[str, Any]] = []
+                    local_paths_published: list[Path] = []
                     raw_files = body.get("files")
                     if isinstance(raw_files, list) and raw_files:
                         # Luôn giữ nguyên tên gốc của từng file khi upload lên Drive
@@ -695,10 +801,12 @@ def create_handler_class(state: TAHubState) -> type[BaseHTTPRequestHandler]:
                                 used_names[target_name] = 1
 
                             to_upload = p_src
+                            local_paths_published.append(p_src)
                             if merge_ws and ws_first is not None and _is_notes_name(orig_name) and p_src != ws_first:
                                 merged_path = STAGED_DIR / f"merged__{sanitize_local_filename(target_name)}"
                                 merge_pdfs(ws_first, p_src, merged_path)
                                 to_upload = merged_path
+                                local_paths_published.append(merged_path)
 
                             uploaded.append(state.google.upload_file_to_folder(to_upload, target_name, target_folder_id))
                     else:
@@ -710,20 +818,32 @@ def create_handler_class(state: TAHubState) -> type[BaseHTTPRequestHandler]:
                         if notes_p and notes_p.exists():
                             notes_name = build_notes_filename(cls["prefix"], session_date)
                             to_upload = notes_p
+                            local_paths_published.append(notes_p)
                             if merge_ws and ws_p and ws_p.exists():
                                 merged_path = STAGED_DIR / f"merged__{sanitize_local_filename(notes_name)}"
                                 merge_pdfs(ws_p, notes_p, merged_path)
                                 to_upload = merged_path
+                                local_paths_published.append(merged_path)
                             uploaded.append(state.google.upload_file_to_folder(to_upload, notes_name, target_folder_id))
 
                         if ws_p and ws_p.exists():
                             ws_name = build_worksheet_filename(cls["prefix"], session_date)
+                            local_paths_published.append(ws_p)
                             uploaded.append(state.google.upload_file_to_folder(ws_p, ws_name, target_folder_id))
 
                         if ans_p and ans_p.exists():
                             ans_name = build_answer_filename(cls["prefix"], prev_hw_date or session_date)
+                            local_paths_published.append(ans_p)
                             uploaded.append(state.google.upload_file_to_folder(ans_p, ans_name, target_folder_id))
 
+                    cleanup_reg = register_drive_published_files(
+                        class_id=cls["id"],
+                        class_prefix=cls["prefix"],
+                        folder_name=folder_name,
+                        folder_url=str(folder_info.get("webViewLink") or ""),
+                        local_paths=local_paths_published,
+                        assigned_date=prev_hw_date or session_date,
+                    )
                     zalo_msg = build_zalo_message(session_date, prev_hw_date)
                     self._send_json(
                         {
@@ -731,9 +851,23 @@ def create_handler_class(state: TAHubState) -> type[BaseHTTPRequestHandler]:
                             "folder": folder_info,
                             "uploaded": uploaded,
                             "zalo_message": zalo_msg,
-                            "form_btvn_url": cls.get("form_btvn_url", ""),
+                            "cleanup_registered": cleanup_reg,
+                            "cleanup_status": get_cleanup_status(),
                         }
                     )
+                    return
+
+                if path == "/api/cleanup/run":
+                    res_cln = run_scheduled_cleanup(dry_run=bool(body.get("dry_run", False)))
+                    res_cln["cleanup_status"] = get_cleanup_status()
+                    self._send_json(res_cln)
+                    return
+
+                if path == "/api/cleanup/schedule":
+                    enable = bool(body.get("enable", True))
+                    res_sch = install_windows_task() if enable else uninstall_windows_task()
+                    res_sch["cleanup_status"] = get_cleanup_status()
+                    self._send_json(res_sch)
                     return
 
                 if path == "/api/form/links/save":
@@ -827,20 +961,50 @@ def create_handler_class(state: TAHubState) -> type[BaseHTTPRequestHandler]:
                         self._send_json({"success": bool(mapped.get("ok")), "status": "dry_run_mapping", **mapped})
                         return
 
+                    source = str(body.get("source") or "manual").strip()
                     with state.browser_lock:
-                        res = submit_btvn_form(
-                            class_cfg=cls,
-                            pdf_path=pdf_p,
-                            topic_title=topic_title,
-                            assigned_date=assigned_date,
-                            review_date=review_date,
-                            mode=mode,
-                            dry_run_browser=bool(body.get("dry_run_browser", False)),
+                        try:
+                            res = submit_btvn_form(
+                                class_cfg=cls,
+                                pdf_path=pdf_p,
+                                topic_title=topic_title,
+                                assigned_date=assigned_date,
+                                review_date=review_date,
+                                mode=mode,
+                                dry_run_browser=bool(body.get("dry_run_browser", False)),
+                            )
+                        except Exception as exc:
+                            res = {
+                                "success": False,
+                                "status": "error",
+                                "class_id": cls["id"],
+                                "class_code": normalize_short_class_code(cls.get("code") or cls.get("id")),
+                                "topic_title": topic_title,
+                                "assigned_date": assigned_date,
+                                "review_date": review_date,
+                                "pdf_name": pdf_p.name,
+                                "error": str(exc),
+                            }
+
+                    if not bool(body.get("dry_run_browser", False)):
+                        state.record_session_submission(
+                            {
+                                "success": bool(res.get("success")),
+                                "status": str(res.get("status") or ("submitted" if res.get("success") else "error")),
+                                "source": source,
+                                "class_id": cls["id"],
+                                "class_code": str(res.get("class_code") or normalize_short_class_code(cls.get("code") or cls.get("id"))),
+                                "topic_title": topic_title,
+                                "assigned_date": str(res.get("assigned_date") or assigned_date),
+                                "review_date": str(res.get("review_date") or review_date),
+                                "pdf_name": pdf_p.name,
+                                "error": str(res.get("error") or ""),
+                            }
                         )
                     classes_list = load_classes()
-                    subs_list = load_form_submissions()
-                    res["deadlines"] = compute_class_deadlines(classes_list, subs_list)
-                    res["submissions"] = subs_list[:20]
+                    persisted_subs = load_form_submissions()
+                    res["deadlines"] = compute_class_deadlines(classes_list, persisted_subs)
+                    res["submissions"] = state.session_form_submissions[:50]
                     self._send_json(res, status=200 if res.get("success") else 400)
                     return
 

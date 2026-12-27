@@ -7,6 +7,7 @@ Tuyệt đối KHÔNG ghi đè hay chỉnh sửa dữ liệu thật trên Google
 
 from __future__ import annotations
 
+from datetime import date, datetime, timedelta
 import json
 import sys
 import tempfile
@@ -20,6 +21,11 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT / "scripts"))
 
 from answer_cloner import replace_worksheet_header  # noqa: E402
+from cleanup_scheduler import (  # noqa: E402
+    get_cleanup_status,
+    register_drive_published_files,
+    run_scheduled_cleanup,
+)
 from cmath_naming import (  # noqa: E402
     build_answer_filename,
     build_notes_filename,
@@ -27,7 +33,9 @@ from cmath_naming import (  # noqa: E402
     build_worksheet_filename,
     build_zalo_message,
     extract_drive_id,
+    extract_worksheet_metadata,
     merge_pdfs,
+    shift_date_to_class_weekday,
     suggest_next_buoi,
 )
 from comment_engine import (  # noqa: E402
@@ -50,6 +58,9 @@ from comment_engine import (  # noqa: E402
 )
 from datetime import date
 from form_submitter import (  # noqa: E402
+    _collect_visible_form_alerts,
+    _extract_auth_and_account,
+    _is_form_submitted_page,
     compute_class_deadlines,
     extract_header_from_tex,
     load_form_links,
@@ -451,7 +462,8 @@ def test_http_server_endpoints() -> None:
         assert 'id="addClassDrawer"' in html and 'id="sidebarClassesCount"' in html
         assert 'id="advSettingsDetails"' in html
         assert 'id="svAutoSubmitForm"' in html and 'id="clAutoSubmitForm"' in html
-        assert 'id="btnSubmitFormFromDrive"' in html and 'id="sidebarDeadlinesWrap"' in html
+        assert 'id="btnSubmitFormFromDrive"' not in html and 'id="sidebarDeadlinesWrap"' in html
+        assert 'id="unifiedFormHistoryList"' in html and 'id="cleanupCard"' in html
         assert 'id="flUrl6"' in html and 'id="flUrl9"' in html
         assert 'value="gemini-4-hydrogen"' in html and 'value="gemini-4-hydrogen-high"' in html and "Hydrogen" in html
         assert resolve_antigravity_model("gemini-4-hydrogen") == ("Gemini Hydrogen (Medium)", "flash")
@@ -490,6 +502,8 @@ def test_http_server_endpoints() -> None:
         boot = r_boot.json()
         assert boot["success"] is True and len(boot["classes"]) >= 4
         assert "antigravity_available" in boot
+        assert boot["form_submissions"] == []  # Lịch sử phiên mới phải trống khi khởi động lại app
+        assert "cleanup_status" in boot
 
         r_tpl = requests.get(f"{base}/api/templates", timeout=10)
         assert r_tpl.status_code == 200 and "grade9" in r_tpl.json()["templates"]["profiles"]
@@ -734,6 +748,163 @@ def test_form_deadlines_and_history() -> None:
     print("[PASS] test_form_deadlines_and_history")
 
 
+def test_worksheet_metadata_and_naming() -> None:
+    classes = [
+        {"id": "26TX.9HC3A", "code": "9HC3A", "prefix": "TX_9HC3A", "schedule": "Tối Thứ 7"},
+        {"id": "26TX.9HC2", "code": "9HC2", "prefix": "TX_9HC2", "schedule": "Sáng Chủ Nhật"},
+        {"id": "26TX.7C1", "code": "7C1", "prefix": "TX_7C1", "schedule": "Chủ Nhật"},
+    ]
+    with tempfile.TemporaryDirectory() as td:
+        pdf_p = Path(td) / "9HC3A - Buổi 26 - Tứ giác nội tiếp 4 (19.12.2026).pdf"
+        doc = fitz.open()
+        doc.new_page()
+        doc.save(str(pdf_p))
+        doc.close()
+
+        m1 = extract_worksheet_metadata(pdf_p, pdf_p.name, classes)
+        assert m1["class_id"] == "26TX.9HC3A"
+        assert m1["assigned_date"] == "2026-12-19"
+        assert m1["review_date"] == "2026-12-26"
+        assert "Tứ giác nội tiếp" in m1["topic_title"]
+        assert m1["official_pdf_name"] == "[TX_9HC3A] Đáp án bài tập về nhà ngày 19_12_2026.pdf"
+
+        # Phiếu PDF không có ngày ở tên file, chỉ có ở trang đầu PDF
+        pdf_p2 = Path(td) / "Phieu_bai_tap.pdf"
+        d2 = fitz.open()
+        pg = d2.new_page()
+        pg.insert_text((72, 72), "Lop 7C1 - Ngay giao: 20/12/2026")
+        d2.save(str(pdf_p2))
+        d2.close()
+
+        m2 = extract_worksheet_metadata(pdf_p2, pdf_p2.name, classes)
+        assert m2["class_id"] == "26TX.7C1"
+        assert m2["assigned_date"] == "2026-12-20"
+        assert m2["official_pdf_name"] == "[TX_7C1] Đáp án bài tập về nhà ngày 20_12_2026.pdf"
+
+    # Kiểm tra dịch ngày Thứ 7 (19/12) -> Chủ Nhật (20/12)
+    assert shift_date_to_class_weekday("2026-12-19", "Sáng Chủ Nhật") == "2026-12-20"
+    assert shift_date_to_class_weekday("2026-12-20", "Tối Thứ 7") == "2026-12-19"
+    print("[PASS] test_worksheet_metadata_and_naming")
+
+
+def test_session_only_form_history() -> None:
+    from ta_hub_app import TAHubState
+
+    s1 = TAHubState(port=0, start_cleanup_daemon=False)
+    assert s1.session_form_submissions == []
+    s1.record_session_submission({"class_code": "9HC3A", "status": "submitted", "success": True, "source": "auto_solve"})
+    s1.record_session_submission({"class_code": "9HC2", "status": "error", "success": False, "error": "Thiếu file", "source": "auto_clone"})
+    assert len(s1.session_form_submissions) == 2
+    assert s1.session_form_submissions[0]["class_code"] == "9HC2"
+
+    # Mở phiên mới -> tự reset rỗng
+    s2 = TAHubState(port=0, start_cleanup_daemon=False)
+    assert s2.session_form_submissions == []
+    print("[PASS] test_session_only_form_history")
+
+
+def test_scoped_drive_cleanup_4d_7d() -> None:
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        out = root / "output"
+        previews = out / "previews"
+        staged = out / "staged_uploads"
+        outside = root / "outside_keep.pdf"
+        out.mkdir(parents=True)
+        previews.mkdir(parents=True)
+        staged.mkdir(parents=True)
+        ledger = root / "drive_publish_ledger.json"
+
+        # Lớp đã nộp Drive: 9HC3A
+        pub_pdf = out / "[TX_9HC3A] Đáp án bài tập về nhà ngày 19_12_2026.pdf"
+        pub_tex = out / "TX_9HC3A_dap_an_19_12_2026.tex"
+        pub_prev = previews / "TX_9HC3A_dap_an_19_12_2026_p1.png"
+        pub_staged = staged / "merged__[TX_9HC3A] Vở ghi.pdf"
+
+        # Lớp CHƯA nộp Drive: 9HC2 (tuyệt đối KHÔNG bị xóa ở bất kỳ mốc nào)
+        unpub_pdf = out / "[TX_9HC2] Đáp án bài tập về nhà ngày 20_12_2026.pdf"
+        unpub_tex = out / "TX_9HC2_dap_an_20_12_2026.tex"
+
+        for f in (pub_pdf, pub_tex, pub_prev, pub_staged, unpub_pdf, unpub_tex, outside):
+            f.write_text("dummy", encoding="utf-8")
+
+        t0 = datetime(2026, 12, 20, 10, 0, 0)
+        reg = register_drive_published_files(
+            class_id="26TX.9HC3A",
+            class_prefix="TX_9HC3A",
+            folder_name="Buổi 27 (ngày 26/12/2026): Tứ giác nội tiếp",
+            folder_url="https://drive.google.com/drive/folders/test",
+            local_paths=[pub_pdf, pub_staged, outside],
+            assigned_date="2026-12-19",
+            output_dir=out,
+            ledger_path=ledger,
+            now=t0,
+        )
+        assert reg["registered_count"] == 4  # pub_pdf, pub_staged, pub_tex, pub_prev (bỏ qua outside)
+
+        # Ngày thứ 3: chưa file nào bị xóa
+        r3 = run_scheduled_cleanup(output_dir=out, ledger_path=ledger, now=t0 + timedelta(days=3))
+        assert r3["deleted_count"] == 0
+        assert pub_pdf.exists() and pub_tex.exists() and pub_prev.exists() and pub_staged.exists()
+
+        # Ngày thứ 5: PDF + preview + staged của 9HC3A bị xóa; .tex của 9HC3A VẪN CÒN; file của 9HC2 nguyên vẹn
+        r5 = run_scheduled_cleanup(output_dir=out, ledger_path=ledger, now=t0 + timedelta(days=5))
+        assert r5["deleted_count"] == 3
+        assert not pub_pdf.exists() and not pub_prev.exists() and not pub_staged.exists()
+        assert pub_tex.exists()  # giữ đủ 7 ngày
+        assert unpub_pdf.exists() and unpub_tex.exists() and outside.exists()
+
+        st_mid = get_cleanup_status(output_dir=out, ledger_path=ledger, now=t0 + timedelta(days=5))
+        assert st_mid["pending_count"] == 1 and st_mid["pending"][0]["kind"] == "tex"
+
+        # Ngày thứ 8: .tex của 9HC3A bị xóa; lớp chưa nộp 9HC2 vẫn an toàn 100%
+        r8 = run_scheduled_cleanup(output_dir=out, ledger_path=ledger, now=t0 + timedelta(days=8))
+        assert r8["deleted_count"] == 1
+        assert not pub_tex.exists()
+        assert unpub_pdf.exists() and unpub_tex.exists() and outside.exists()
+    print("[PASS] test_scoped_drive_cleanup_4d_7d")
+
+
+def test_form_navigation_resilience() -> None:
+    class _FakeNavPage:
+        def __init__(self, final_url: str, final_eval: object) -> None:
+            self.url = "https://docs.google.com/forms/d/e/demo/viewform"
+            self._final_url = final_url
+            self._final_eval = final_eval
+            self.calls = 0
+
+        def evaluate(self, _script: str):
+            self.calls += 1
+            if self.calls == 1:
+                raise RuntimeError("Page.evaluate: Execution context was destroyed, most likely because of a navigation")
+            return self._final_eval
+
+        def wait_for_load_state(self, *_args, **_kwargs) -> None:
+            self.url = self._final_url
+
+        def wait_for_timeout(self, _ms: int) -> None:
+            pass
+
+    # 1) Đang chuyển hướng sang formResponse sau khi bấm Gửi -> tự hồi phục và xác nhận đã nộp
+    p_sub = _FakeNavPage(
+        "https://docs.google.com/forms/d/e/demo/formResponse",
+        "Câu trả lời của bạn đã được ghi lại.",
+    )
+    assert _is_form_submitted_page(p_sub) is True
+
+    # 2) Đang chuyển hướng khi đọc alert -> trả [] an toàn thay vì văng lỗi
+    p_al = _FakeNavPage("https://docs.google.com/forms/d/e/demo/viewform", [])
+    assert _collect_visible_form_alerts(p_al) == []
+
+    # 3) Đang redirect khi kiểm tra đăng nhập -> tự thử lại và nhận diện logged_in
+    p_auth = _FakeNavPage(
+        "https://docs.google.com/forms/d/e/demo/viewform",
+        {"signInNeeded": False, "itemCount": 7, "email": "ta@example.com"},
+    )
+    assert _extract_auth_and_account(p_auth) == (True, "ta@example.com")
+    print("[PASS] test_form_navigation_resilience")
+
+
 def main() -> None:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -749,7 +920,11 @@ def main() -> None:
     test_form_dom_parser()
     test_form_field_mapping_all_grades()
     test_form_deadlines_and_history()
-    print("\n=== TẤT CẢ 12 NHÓM KIỂM THỬ ĐỀU PASS 100% ===")
+    test_worksheet_metadata_and_naming()
+    test_session_only_form_history()
+    test_scoped_drive_cleanup_4d_7d()
+    test_form_navigation_resilience()
+    print("\n=== TẤT CẢ 16 NHÓM KIỂM THỬ ĐỀU PASS 100% ===")
 
 
 if __name__ == "__main__":

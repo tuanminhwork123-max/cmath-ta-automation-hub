@@ -918,8 +918,11 @@
                   <input type="text" id="svBtvnList" placeholder="VD: Bài 6 đến Bài 12 (phần BTVN)." />
                 </div>
                 <div class="col-span-12 sm:col-span-5">
-                  <label class="field-label" for="svOutName">Tên file xuất (tùy chọn)</label>
-                  <input type="text" id="svOutName" placeholder="VD: 9HC1A_buoi26" />
+                  <label class="field-label" for="svOutName">Tên file .tex (tùy chọn — PDF luôn theo chuẩn CMATH)</label>
+                  <input type="text" id="svOutName" placeholder="Tự đặt tên chuẩn khi có Ngày & Lớp" />
+                </div>
+                <div class="col-span-12">
+                  <div id="svOfficialNamePreview" class="text-[12px] text-secondary font-medium"></div>
                 </div>
               </div>
 
@@ -961,6 +964,8 @@
                   <span>Tải lại output/</span>
                 </button>
               </div>
+
+              <div id="svSolveStatus" class="status-box"></div>
             </div>
 
             <!-- Card 2: Clone / Rename Header per Class -->
@@ -1063,15 +1068,34 @@
 
               <div id="fmStatus" class="status-box"></div>
 
-              <div class="pt-2 border-t border-outline-variant/60 space-y-1.5">
-                <div class="text-[12px] font-semibold text-on-surface-variant">Lịch sử nộp Form gần đây</div>
-                <div id="fmHistoryList" class="text-[12px] space-y-1 text-on-surface-variant">Chưa có lượt nộp nào.</div>
+              <div class="pt-2 border-t border-outline-variant/60 text-[12px] text-on-surface-variant">
+                Mọi lượt nộp (Giải đề, Nhân bản, hoặc Nộp tay) đều tự cập nhật vào <b>Lịch sử nộp Google Form (phiên hiện tại)</b> bên cột phải.
               </div>
             </div>
           </div>
 
-          <!-- Right Preview Column (PDF + LaTeX Editor) -->
-          <div class="col-span-12 xl:col-span-7 bg-surface-container-lowest border border-outline-variant/80 rounded-xl p-5 shadow-xs space-y-3.5 xl:sticky xl:top-[76px]">
+          <!-- Right Preview Column (Unified Session Form History + PDF + LaTeX Editor) -->
+          <div class="col-span-12 xl:col-span-7 space-y-5 xl:sticky xl:top-[76px]">
+            <div class="bg-surface-container-lowest border border-outline-variant/80 rounded-xl p-4 shadow-xs space-y-2.5" id="unifiedFormHistoryCard">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-outline-variant/60">
+                <div class="flex items-center gap-2">
+                  <span class="material-symbols-outlined text-secondary" style="font-size:20px">history</span>
+                  <div>
+                    <h3 class="font-display font-bold text-[14.5px] text-on-surface m-0">Lịch sử nộp Google Form (phiên hiện tại)</h3>
+                    <div class="text-[11.5px] text-on-surface-variant">Gộp chung từ Giải đề, Nhân bản &amp; Nộp tay — tự làm mới khi tắt mở lại app.</div>
+                  </div>
+                </div>
+                <button type="button" class="btn btn-secondary sm" onclick="refreshFormHistoryOnly()">
+                  <span class="material-symbols-outlined" style="font-size:15px">refresh</span>
+                  <span>Làm mới</span>
+                </button>
+              </div>
+              <div id="unifiedFormHistoryList" class="text-[12px] space-y-1.5 max-h-[210px] overflow-y-auto text-on-surface-variant">
+                Chưa có lượt nộp Form nào trong phiên này.
+              </div>
+            </div>
+
+            <div class="bg-surface-container-lowest border border-outline-variant/80 rounded-xl p-5 shadow-xs space-y-3.5">
             <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-outline-variant/70">
               <div class="inline-flex p-1 rounded-xl bg-surface-container-low border border-outline-variant/70 gap-1">
                 <button type="button" class="btn sm" id="btnSubPdf" onclick="switchSolveView('pdf')">
@@ -1092,6 +1116,7 @@
             <div id="texWrap" style="display:none">
               <input type="hidden" id="curTexPath" />
               <textarea id="texEditor" class="code-area" style="min-height:680px"></textarea>
+            </div>
             </div>
           </div>
         </div>
@@ -1190,14 +1215,6 @@
                   <span class="material-symbols-outlined">cloud_done</span>
                   <span>Tạo Folder &amp; Push Tất Cả Lên Google Drive</span>
                 </button>
-                <button type="button" class="btn teal" id="btnSubmitFormFromDrive" onclick="submitFormFromDriveTab()">
-                  <span class="material-symbols-outlined">send</span>
-                  <span>Nộp Form Đáp Án Tự Động</span>
-                </button>
-                <a id="drFormBtvnLink" class="link-btn" href="#" target="_blank">
-                  <span>Mở Form Nộp Đáp Án Khối</span>
-                  <span class="material-symbols-outlined text-on-surface-variant" style="font-size:16px">open_in_new</span>
-                </a>
               </div>
             </div>
 
@@ -1232,6 +1249,34 @@
             </div>
 
             <div id="drResultLinks"></div>
+
+            <!-- Auto-Cleanup Ledger Card (4d PDF / 7d .tex scoped to published classes only) -->
+            <div class="pt-3 border-t border-outline-variant/70 space-y-2.5" id="cleanupCard">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="material-symbols-outlined text-primary-container" style="font-size:19px">auto_delete</span>
+                  <span class="font-display font-bold text-[13.5px] text-on-surface">Lịch Tự Động Dọn File Đã Push Drive</span>
+                </div>
+                <span id="cleanupSchedulePill" class="pill warn" style="width:auto">Lịch Windows 09:00: Tắt</span>
+              </div>
+              <div class="text-[12px] text-on-surface-variant">
+                Chỉ xóa đúng file của lớp &amp; buổi đã push lên Drive (<b>PDF/preview: 4 ngày · file .tex: 7 ngày</b>). Tuyệt đối giữ nguyên file của các lớp chưa nộp Drive.
+              </div>
+              <div id="cleanupPendingList" class="text-[12px] space-y-1 max-h-[160px] overflow-y-auto text-on-surface-variant">
+                Chưa có file nào trong hàng chờ dọn.
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" class="btn btn-secondary sm flex-1" onclick="runCleanupNow()">
+                  <span class="material-symbols-outlined" style="font-size:16px">cleaning_services</span>
+                  <span>Dọn file quá hạn ngay</span>
+                </button>
+                <button type="button" class="btn btn-secondary sm flex-1" id="btnToggleCleanupTask" onclick="toggleCleanupSchedule()">
+                  <span class="material-symbols-outlined" style="font-size:16px">schedule</span>
+                  <span>Bật lịch Windows 09:00</span>
+                </button>
+              </div>
+              <div id="cleanupStatusMsg" class="text-[12px] text-on-surface-variant"></div>
+            </div>
           </div>
         </div>
       </section>
@@ -1563,7 +1608,8 @@
       outputFiles: { tex: [], pdf: [] },
       formLinks: {},
       formDeadlines: [],
-      formSubmissions: []
+      formSubmissions: [],
+      cleanupStatus: {}
     };
 
     function toggleAccountPopover(e) {
@@ -1785,6 +1831,7 @@
       APP_STATE.formLinks = data.form_links || {};
       APP_STATE.formDeadlines = data.form_deadlines || [];
       APP_STATE.formSubmissions = data.form_submissions || [];
+      APP_STATE.cleanupStatus = data.cleanup_status || {};
 
       // Sidebar Google Account & Dynamic Classes Summary
       const auth = data.auth_status || {};
@@ -1792,6 +1839,7 @@
       renderSidebarClassesSummary();
       renderSidebarDeadlines();
       renderFormConfigAndHistory(data);
+      renderCleanupCard();
 
       const gBadge = document.getElementById('geminiBadge');
       if (gBadge) {
@@ -2092,6 +2140,64 @@
     }
 
     // ===================== TAB 2: SOLVE & CLONE PDF =====================
+    function computeOfficialPdfLabel(cls, isoOrVnDate) {
+      const dp = fmtDateParts(isoOrVnDate);
+      if (!cls || !dp) return '';
+      return `[${cls.prefix || cls.code}] Đáp án bài tập về nhà ngày ${dp.us}.pdf`;
+    }
+
+    function updateSolveOfficialNamePreview() {
+      const el = document.getElementById('svOfficialNamePreview');
+      if (!el) return;
+      const cls = getClassById(document.getElementById('svClass')?.value);
+      const dt = document.getElementById('svAssignedDate')?.value;
+      const name = computeOfficialPdfLabel(cls, dt);
+      el.textContent = name ? `Tên file PDF chuẩn CMATH sẽ xuất: ${name}` : 'Kéo-thả phiếu bài tập để tự điền lớp, ngày ra đề & đặt tên chuẩn CMATH.';
+    }
+
+    async function autoParseSolveWorksheet(files) {
+      if (!files || !files.length) return;
+      try {
+        const encoded = await fileToBase64(files[0]);
+        const res = await fetch('/api/solve/parse_file', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify(encoded)
+        });
+        const data = await res.json();
+        if (!data.success) return;
+        if (data.class_id && APP_STATE.classes.some(c => c.id === data.class_id)) {
+          document.getElementById('svClass').value = data.class_id;
+          onSolveClassChange();
+        }
+        if (data.assigned_date) {
+          document.getElementById('svAssignedDate').value = data.assigned_date;
+          onSolveDateChange();
+        }
+        if (data.review_date) {
+          document.getElementById('svReviewDate').value = data.review_date;
+        }
+        if (data.topic_title) {
+          const svT = document.getElementById('svTopicTitle');
+          if (svT && !svT.value.trim()) svT.value = data.topic_title;
+          const fmT = document.getElementById('fmTopic');
+          if (fmT && !fmT.value.trim()) fmT.value = data.topic_title;
+        }
+        updateSolveOfficialNamePreview();
+      } catch (e) {
+        // Bỏ qua lặng lẽ nếu file scan chưa đọc được metadata
+      }
+    }
+
+    function updateCloneRowPreview(row) {
+      if (!row) return;
+      const cls = getClassById(row.dataset.cid);
+      const dt = row.querySelector('.cl-class-date')?.value || '';
+      const pv = row.querySelector('.cl-official-preview');
+      if (!pv) return;
+      const name = computeOfficialPdfLabel(cls, dt);
+      pv.textContent = name ? `→ ${name}` : 'Chưa chọn ngày ra đề';
+    }
+
     function renderCloneClassList() {
       const wrap = document.getElementById('clClassList');
       if (!wrap) return;
@@ -2121,16 +2227,21 @@
           <input type="date" class="cl-class-date" style="flex:1;min-width:125px" value="${escapeHtml(dateVal)}" onclick="openDatePicker(this)" onchange="onCloneRowDateChange(this)" title="Ngày ra đề của ${escapeHtml(c.code)}" />
           <input type="date" class="cl-review-date" style="flex:1;min-width:125px" value="${escapeHtml(reviewVal)}" onclick="openDatePicker(this)" title="Ngày chữa bài của ${escapeHtml(c.code)}" />
           <input type="text" class="cl-class-btvn w-full" value="${escapeHtml(btvnVal)}" placeholder="DS BTVN riêng (bỏ trống = giữ nguyên .tex)" />
+          <div class="cl-official-preview w-full text-[11.5px] text-secondary font-medium truncate"></div>
         `;
         wrap.appendChild(div);
+        updateCloneRowPreview(div);
       }
     }
 
     function onCloneRowDateChange(inp) {
       const row = inp.closest('.cl-class-row');
-      if (!row || !inp.value) return;
-      const rev = row.querySelector('.cl-review-date');
-      if (rev) rev.value = shiftIsoDateDays(inp.value, 7);
+      if (!row) return;
+      if (inp.value) {
+        const rev = row.querySelector('.cl-review-date');
+        if (rev) rev.value = shiftIsoDateDays(inp.value, 7);
+      }
+      updateCloneRowPreview(row);
     }
 
     function onSolveClassChange() {
@@ -2142,6 +2253,7 @@
       });
       const fmCls = document.getElementById('fmClass');
       if (fmCls && cid) fmCls.value = cid;
+      updateSolveOfficialNamePreview();
     }
 
     function onSolveDateChange() {
@@ -2161,7 +2273,9 @@
         const rInp = row.querySelector('.cl-review-date');
         if (inp && !inp.value) inp.value = d;
         if (rInp && !rInp.value) rInp.value = shiftIsoDateDays(d, 7);
+        updateCloneRowPreview(row);
       }
+      updateSolveOfficialNamePreview();
     }
 
     function onFmAssignedDateChange() {
@@ -2199,6 +2313,17 @@
           if (fmA && !fmA.value) fmA.value = ph.assigned_date_iso;
           if (fmR && !fmR.value) fmR.value = shiftIsoDateDays(ph.assigned_date_iso, 7);
         }
+        const sug = data.suggested_dates || {};
+        document.querySelectorAll('#clClassList .cl-class-row').forEach(row => {
+          const cid = row.dataset.cid;
+          const dInp = row.querySelector('.cl-class-date');
+          const rInp = row.querySelector('.cl-review-date');
+          if (sug[cid] && dInp && !dInp.value) {
+            dInp.value = sug[cid];
+            if (rInp && !rInp.value) rInp.value = shiftIsoDateDays(sug[cid], 7);
+          }
+          updateCloneRowPreview(row);
+        });
         if (data.pdf_path) {
           const pdfUrl = '/api/pdf?path=' + encodeURIComponent(data.pdf_path) + '&t=' + Date.now();
           const pf = document.getElementById('pdfFrame');
@@ -2221,7 +2346,7 @@
       const btn = document.getElementById('btnRunSolve');
       btn.disabled = true;
       const cls = getClassById(document.getElementById('svClass').value);
-      setStatus('svStatus', `Đang gửi đề qua Antigravity cho lớp ${cls.id} (khóa Lớp ${cls.grade}) — tự tính tọa độ hình học, biên dịch pdfLaTeX & soi ảnh PNG (khoảng 1–3 phút)...`, 'info');
+      setStatus('svSolveStatus', `Đang gửi đề qua Antigravity cho lớp ${cls.id} (khóa Lớp ${cls.grade}) — tự tính tọa độ hình học, biên dịch pdfLaTeX & soi ảnh PNG (khoảng 1–3 phút)...`, 'info');
       try {
         const fInput = document.getElementById('svFiles');
         const encoded = [];
@@ -2243,10 +2368,21 @@
         });
         const data = await res.json();
         if (!data.success) {
-          setStatus('svStatus', 'Lỗi: ' + (data.error || JSON.stringify(data)), 'err');
+          setStatus('svSolveStatus', 'Lỗi: ' + (data.error || JSON.stringify(data)), 'err');
         } else {
-          let msg = `Xuất PDF thành công cho ${cls.id} (${data.page_count} trang)!\nFile: ${data.pdf_path}`;
-          setStatus('svStatus', msg, 'ok');
+          if (data.resolved_assigned_date && !document.getElementById('svAssignedDate').value) {
+            document.getElementById('svAssignedDate').value = data.resolved_assigned_date;
+            onSolveDateChange();
+          }
+          if (data.resolved_review_date && !document.getElementById('svReviewDate').value) {
+            document.getElementById('svReviewDate').value = data.resolved_review_date;
+          }
+          if (data.resolved_topic_title && !document.getElementById('svTopicTitle').value.trim()) {
+            document.getElementById('svTopicTitle').value = data.resolved_topic_title;
+          }
+          const pdfDisplay = data.official_pdf_name || data.pdf_path;
+          let msg = `Xuất PDF thành công cho ${cls.id} (${data.page_count} trang)!\nFile chuẩn: ${pdfDisplay}`;
+          setStatus('svSolveStatus', msg, 'ok');
           document.getElementById('curTexPath').value = data.tex_path;
           document.getElementById('texEditor').value = data.tex_content || '';
           document.getElementById('pdfFrame').src = '/api/pdf?path=' + encodeURIComponent(data.pdf_path) + '&t=' + Date.now();
@@ -2257,32 +2393,33 @@
           // Tự động nộp Google Form ngay khi xuất PDF xong nếu đang bật checkbox
           const autoSubmit = document.getElementById('svAutoSubmitForm')?.checked;
           if (autoSubmit && data.pdf_path) {
-            const assignedD = document.getElementById('svAssignedDate').value;
-            const reviewD = document.getElementById('svReviewDate').value || (assignedD ? shiftIsoDateDays(assignedD, 7) : '');
-            const topicVal = document.getElementById('svTopicTitle').value.trim() || document.getElementById('clTopicTitle')?.value.trim() || '';
+            const assignedD = data.resolved_assigned_date || document.getElementById('svAssignedDate').value;
+            const reviewD = data.resolved_review_date || document.getElementById('svReviewDate').value || (assignedD ? shiftIsoDateDays(assignedD, 7) : '');
+            const topicVal = data.resolved_topic_title || document.getElementById('svTopicTitle').value.trim() || document.getElementById('clTopicTitle')?.value.trim() || '';
             if (!assignedD || !topicVal) {
-              setStatus('svStatus', msg + '\n⚠ Chưa tự nộp Form vì thiếu Ngày ra đề hoặc Nội dung bài học. Điền ở khung Nộp Form bên dưới để gửi.', 'info');
+              setStatus('svSolveStatus', msg + '\n⚠ Chưa tự nộp Form vì thiếu Ngày ra đề hoặc Nội dung bài học. Điền ở khung Nộp Form bên dưới để gửi.', 'info');
             } else {
-              setStatus('svStatus', msg + `\n⏳ Đang tự động nộp Google Form Khối ${cls.grade} cho lớp ${cls.code}...`, 'info');
+              setStatus('svSolveStatus', msg + `\n⏳ Đang tự động nộp Google Form Khối ${cls.grade} cho lớp ${cls.code}...`, 'info');
               const fRes = await submitGoogleFormApi({
                 class_id: cls.id,
                 pdf_path: data.pdf_path,
                 topic_title: topicVal,
                 assigned_date: assignedD,
                 review_date: reviewD,
-                mode: 'auto_submit'
+                mode: 'auto_submit',
+                source: 'auto_solve'
               });
               if (fRes.success) {
-                setStatus('svStatus', msg + `\n✓ Đã TỰ ĐỘNG NỘP Google Form Khối ${cls.grade} cho lớp ${cls.code} (${fRes.verified_count} trường xác thực 100%)!`, 'ok');
+                setStatus('svSolveStatus', msg + `\n✓ Đã TỰ ĐỘNG NỘP Google Form Khối ${cls.grade} cho lớp ${cls.code} (${fRes.verified_count} trường xác thực 100%)!`, 'ok');
                 showToast(`Đã tự động nộp Form đáp án lớp ${cls.code}!`, 'ok');
               } else {
-                setStatus('svStatus', msg + `\n✗ Lỗi tự động nộp Form lớp ${cls.code}: ${fRes.error || fRes.status}`, 'err');
+                setStatus('svSolveStatus', msg + `\n✗ Lỗi tự động nộp Form lớp ${cls.code}: ${fRes.error || fRes.status}`, 'err');
               }
             }
           }
         }
       } catch (e) {
-        setStatus('svStatus', 'Lỗi kết nối: ' + e, 'err');
+        setStatus('svSolveStatus', 'Lỗi kết nối: ' + e, 'err');
       } finally {
         btn.disabled = false;
       }
@@ -2382,7 +2519,8 @@
               topic_title: topicVal,
               assigned_date: tMeta.assigned_date || fallbackDate,
               review_date: tMeta.review_date || shiftIsoDateDays(tMeta.assigned_date || fallbackDate, 7),
-              mode: 'auto_submit'
+              mode: 'auto_submit',
+              source: 'auto_clone'
             });
             if (fRes.success) {
               lines.push(`✓ [Form] Đã tự động nộp lớp ${fRes.class_code} (${fRes.verified_count} trường xác thực 100%)`);
@@ -2453,20 +2591,48 @@
         }
       }
 
-      const histEl = document.getElementById('fmHistoryList');
+      const histEl = document.getElementById('unifiedFormHistoryList');
       if (histEl) {
         const subs = APP_STATE.formSubmissions || [];
+        const srcMap = { auto_solve: 'Giải đề', auto_clone: 'Nhân bản', manual: 'Nộp tay' };
         if (!subs.length) {
-          histEl.innerHTML = '<div class="small-muted">Chưa có lượt nộp Form nào được ghi nhận.</div>';
+          histEl.innerHTML = '<div class="small-muted">Chưa có lượt nộp Form nào trong phiên hiện tại.</div>';
         } else {
-          histEl.innerHTML = subs.slice(0, 6).map(s => `
-            <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-surface-container-low border border-outline-variant/60">
-              <div class="truncate"><b>${escapeHtml(s.class_code || s.class_id)}</b> • ${escapeHtml(s.topic_title || '')}</div>
-              <span class="shrink-0 text-[11px] font-semibold text-secondary">${escapeHtml((s.review_date || '').slice(5).split('-').reverse().join('/'))} ✓</span>
-            </div>
-          `).join('');
+          histEl.innerHTML = subs.map(s => {
+            const ok = s.success === true && (s.status === 'submitted' || !s.status);
+            const pending = s.status === 'pending_review';
+            const badgeCls = ok ? 'bg-emerald-100 text-emerald-800' : (pending ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800');
+            const badgeTxt = ok ? 'Đã nộp ✓' : (pending ? 'Chờ duyệt' : 'Lỗi ✗');
+            const hhmm = (s.submitted_at || '').slice(11, 16) || '';
+            const srcLabel = srcMap[s.source] || 'Form';
+            const errNote = (!ok && s.error) ? `<div class="text-[11px] text-error truncate" title="${escapeHtml(s.error)}">${escapeHtml(s.error)}</div>` : '';
+            return `
+              <div class="px-2.5 py-1.5 rounded-lg bg-surface-container-low border border-outline-variant/60 space-y-0.5">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="truncate font-medium text-on-surface">
+                    <span class="inline-block px-1.5 py-0.5 rounded text-[10.5px] font-semibold ${badgeCls} mr-1">${badgeTxt}</span>
+                    <b>${escapeHtml(s.class_code || s.class_id)}</b>
+                    <span class="text-on-surface-variant">(${escapeHtml(srcLabel)})</span>
+                    • ${escapeHtml(s.pdf_name || s.topic_title || '')}
+                  </div>
+                  <span class="shrink-0 text-[11px] text-on-surface-variant tabular-nums">${escapeHtml(hhmm)}</span>
+                </div>
+                ${errNote}
+              </div>`;
+          }).join('');
         }
       }
+    }
+
+    async function refreshFormHistoryOnly() {
+      const res = await fetch('/api/form/history');
+      const data = await res.json();
+      if (data.submissions) APP_STATE.formSubmissions = data.submissions;
+      if (data.deadlines) {
+        APP_STATE.formDeadlines = data.deadlines;
+        renderSidebarDeadlines();
+      }
+      renderFormConfigAndHistory();
     }
 
     async function submitGoogleFormApi(payload) {
@@ -2547,7 +2713,8 @@
           topic_title: topic,
           assigned_date: assignedD,
           review_date: reviewD,
-          mode
+          mode,
+          source: 'manual'
         });
         if (data.success) {
           setStatus('fmStatus', `✓ Hoàn tất (${data.status}) cho lớp ${data.class_code} — ${data.verified_count} trường xác thực 100%!\nFile: ${data.pdf_name}`, 'ok');
@@ -2557,47 +2724,6 @@
         }
       } catch (e) {
         setStatus('fmStatus', 'Lỗi kết nối: ' + e, 'err');
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    async function submitFormFromDriveTab() {
-      const cid = document.getElementById('drClass').value;
-      const curDate = document.getElementById('drCurDate').value.trim();
-      const prevDate = document.getElementById('drPrevDate').value.trim();
-      const topic = document.getElementById('drTopicName').value.trim();
-      const isAnswerName = n => {
-        const low = String(n || '').normalize('NFC').toLowerCase();
-        return low.includes('đáp án') || low.includes('dap an') || low.includes('đáp_án') || low.includes('dap_an');
-      };
-      const ansFile = APP_STATE.driveFiles.find(f => isAnswerName(f.origName)) || APP_STATE.driveFiles.find(f => f.path && f.path.toLowerCase().endsWith('.pdf'));
-      const pdfPath = ansFile ? ansFile.path : document.getElementById('drSelectOutputPdf').value;
-
-      if (!pdfPath) return setStatus('drStatus', 'Chưa có file PDF đáp án để nộp Form (hãy chọn ở danh sách output/ hoặc kéo vào ô file).', 'err');
-      if (!prevDate || !curDate) return setStatus('drStatus', 'Vui lòng chọn đủ Ngày buổi học mới (Ngày chữa) và Ngày buổi trước (Ngày ra đề).', 'err');
-      if (!topic) return setStatus('drStatus', 'Vui lòng nhập Tên bài học buổi mới để điền vào Google Form.', 'err');
-
-      const btn = document.getElementById('btnSubmitFormFromDrive');
-      btn.disabled = true;
-      setStatus('drStatus', `Đang tự động nộp Google Form đáp án cho lớp ${cid}...`, 'info');
-      try {
-        const data = await submitGoogleFormApi({
-          class_id: cid,
-          pdf_path: pdfPath,
-          topic_title: topic,
-          assigned_date: prevDate,
-          review_date: curDate,
-          mode: APP_STATE.formLinks?.default_mode || 'auto_submit'
-        });
-        if (data.success) {
-          setStatus('drStatus', `✓ Đã tự động nộp Google Form lớp ${data.class_code} (${data.verified_count} trường xác thực 100%)!`, 'ok');
-          showToast(`Đã nộp Google Form lớp ${data.class_code}!`, 'ok');
-        } else {
-          setStatus('drStatus', 'Lỗi nộp Form: ' + (data.error || data.status), 'err');
-        }
-      } catch (e) {
-        setStatus('drStatus', 'Lỗi kết nối: ' + e, 'err');
       } finally {
         btn.disabled = false;
       }
@@ -2630,9 +2756,6 @@
     function onDriveClassChange() {
       const cls = getClassById(document.getElementById('drClass').value);
       if (!cls) return;
-      const fl = document.getElementById('drFormBtvnLink');
-      fl.href = cls.form_btvn_url || '#';
-      fl.style.display = cls.form_btvn_url ? 'inline-flex' : 'none';
       updateDriveNamePreview();
       updateHeaderQuickLinks();
     }
@@ -2861,11 +2984,73 @@
             </ul>
           </div>`;
         document.getElementById('drResultLinks').innerHTML = linksHtml;
+        if (data.cleanup_status) {
+          APP_STATE.cleanupStatus = data.cleanup_status;
+          renderCleanupCard();
+        }
       } catch (e) {
         setStatus('drStatus', 'Lỗi: ' + e, 'err');
       } finally {
         btn.disabled = false;
       }
+    }
+
+    function renderCleanupCard() {
+      const st = APP_STATE.cleanupStatus || {};
+      const pill = document.getElementById('cleanupSchedulePill');
+      const toggleBtn = document.getElementById('btnToggleCleanupTask');
+      const installed = !!(st.windows_task && st.windows_task.installed);
+      if (pill) {
+        pill.className = installed ? 'pill ok' : 'pill warn';
+        pill.textContent = installed ? 'Lịch Windows 09:00: Đang bật' : 'Lịch Windows 09:00: Tắt';
+      }
+      if (toggleBtn) {
+        toggleBtn.innerHTML = `<span class="material-symbols-outlined" style="font-size:16px">schedule</span><span>${installed ? 'Tắt lịch Windows 09:00' : 'Bật lịch Windows 09:00'}</span>`;
+      }
+      const listEl = document.getElementById('cleanupPendingList');
+      if (!listEl) return;
+      const items = st.pending || [];
+      if (!items.length) {
+        listEl.innerHTML = '<div class="small-muted">Chưa có file nào đã push Drive đang chờ dọn.</div>';
+        return;
+      }
+      listEl.innerHTML = items.map(it => {
+        const tag = it.kind === 'tex' ? '.tex (7d)' : (it.kind === 'preview' ? 'Ảnh (4d)' : 'PDF (4d)');
+        const rem = it.days_left === 0 ? 'Đến hạn xóa' : `Còn ${it.days_left} ngày`;
+        return `
+          <div class="flex items-center justify-between gap-2 px-2.5 py-1 rounded-lg bg-surface-container-low border border-outline-variant/60">
+            <div class="truncate"><b>${escapeHtml(it.class_code || '')}</b> • <span class="text-[11px] font-semibold text-primary">[${tag}]</span> ${escapeHtml(it.name)}</div>
+            <span class="shrink-0 text-[11px] ${it.days_left === 0 ? 'text-error font-semibold' : 'text-on-surface-variant'}">${rem}</span>
+          </div>`;
+      }).join('');
+    }
+
+    async function runCleanupNow() {
+      const msgEl = document.getElementById('cleanupStatusMsg');
+      if (msgEl) msgEl.textContent = 'Đang kiểm tra và dọn các file đã push Drive quá hạn...';
+      const res = await fetch('/api/cleanup/run', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}' });
+      const data = await res.json();
+      if (data.cleanup_status) {
+        APP_STATE.cleanupStatus = data.cleanup_status;
+        renderCleanupCard();
+      }
+      if (msgEl) msgEl.textContent = `Đã xóa ${data.deleted_count || 0} file quá hạn (${data.pending_count || 0} file đang giữ chờ hạn).`;
+      await refreshBootstrap();
+    }
+
+    async function toggleCleanupSchedule() {
+      const installed = !!(APP_STATE.cleanupStatus?.windows_task?.installed);
+      const res = await fetch('/api/cleanup/schedule', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ enable: !installed })
+      });
+      const data = await res.json();
+      if (data.cleanup_status) {
+        APP_STATE.cleanupStatus = data.cleanup_status;
+        renderCleanupCard();
+      }
+      const msgEl = document.getElementById('cleanupStatusMsg');
+      if (msgEl) msgEl.textContent = data.success ? (data.installed ? 'Đã bật lịch tự dọn 09:00 hằng ngày trên Windows!' : 'Đã tắt lịch Windows (vẫn tự dọn khi mở app).') : ('Lỗi đặt lịch Windows: ' + (data.message || data.error));
     }
 
     function copyZaloMsg() {
@@ -3206,6 +3391,7 @@
 
     wireDropzone('dzSolve', 'svFiles', files => {
       document.getElementById('dzSolveLabel').textContent = Array.from(files).map(f => f.name).join(', ');
+      autoParseSolveWorksheet(files);
     });
     wireDropzone('dzBundle', 'fileBundle', files => {
       stageMultipleFiles(files);

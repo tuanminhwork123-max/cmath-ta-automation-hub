@@ -6,6 +6,7 @@ config/classes.json
 config/form_links.json
 config/form_schemas.json
 config/form_submissions.json
+config/drive_publish_ledger.json
 config/chrome_form_profile/
 output/*
 !output/.gitkeep
